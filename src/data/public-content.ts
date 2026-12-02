@@ -42,6 +42,7 @@ type ServiceSeed = Pick<
 > & {
   countries?: CountrySlug[];
   experiences?: ExperienceSlug[];
+  faq: FAQ;
   highlights: [string, string][];
 };
 const seeds: ServiceSeed[] = [
@@ -58,6 +59,11 @@ const seeds: ServiceSeed[] = [
     image: media.kenya,
     gallery: [media.mara, media.lions, media.akagera],
     experiences: ["wildlife-safaris"],
+    faq: {
+      question: "Can I visit more than one park on a safari?",
+      answer:
+        "Yes. Choose your priority parks and allow time for transfers and game drives at each stop.",
+    },
     highlights: [
       [
         "A considered route",
@@ -87,6 +93,12 @@ const seeds: ServiceSeed[] = [
     image: media.uganda,
     gallery: [media.kibale, media.nyungwe, media.uganda],
     experiences: ["gorilla-trekking"],
+    faq: {
+      question:
+        "Can I include gorilla and chimpanzee trekking on the same trip?",
+      answer:
+        "Yes. Share both interests when planning your route. Trek dates depend on permit availability and participation requirements.",
+    },
     highlights: [
       [
         "Forest combinations",
@@ -115,6 +127,11 @@ const seeds: ServiceSeed[] = [
     image: media.kigali,
     gallery: [media.nairobi, media.rwanda, media.kigali],
     experiences: ["cultural-experiences"],
+    faq: {
+      question: "Can I build in time for food, markets or architecture?",
+      answer:
+        "Yes. Those interests can guide where you spend time and how much room you leave for city walks and local visits.",
+    },
     highlights: [
       [
         "Follow your interests",
@@ -143,6 +160,11 @@ const seeds: ServiceSeed[] = [
     image: media.falls,
     gallery: [media.nyungwe, media.jinja, media.falls],
     experiences: ["adventure-hiking"],
+    faq: {
+      question: "How do I choose a hike that suits my group?",
+      answer:
+        "Share your preferred distance, terrain and pace. Check the route conditions before finalizing the itinerary.",
+    },
     highlights: [
       ["An honest pace", "Choose activity levels that suit your group."],
       ["Room to recover", "Alternate active days with quieter stays."],
@@ -165,6 +187,11 @@ const seeds: ServiceSeed[] = [
     image: media.coast,
     gallery: [media.kivu, media.sunrise, media.coast],
     experiences: ["luxury-experiences"],
+    faq: {
+      question: "Can I request a particular property or room type?",
+      answer:
+        "Yes. Share your preferences so the itinerary can account for them. Your quote confirms the property, room type and availability.",
+    },
     highlights: [
       [
         "Personal priorities",
@@ -193,6 +220,11 @@ const seeds: ServiceSeed[] = [
     image: media.akagera,
     gallery: [media.kenya, media.kivu, media.akagera],
     experiences: ["family-group-travel"],
+    faq: {
+      question: "What should I share when planning for a family or group?",
+      answer:
+        "Include your group size, age ranges and room preferences. These help identify suitable activities and places to stay.",
+    },
     highlights: [
       ["A shared rhythm", "Balance different interests and energy levels."],
       [
@@ -217,6 +249,11 @@ const seeds: ServiceSeed[] = [
       "Explore an East African setting for time together as a team. Define your group’s priorities, desired balance of work and leisure, and practical space requirements. Venues and facilities require individual confirmation.",
     image: media.kivu,
     gallery: [media.kigali, media.nairobi, media.kivu],
+    faq: {
+      question: "What details help when planning a team retreat?",
+      answer:
+        "Share your group size, preferred dates, meeting needs and how much time you want for shared activities.",
+    },
     highlights: [
       [
         "Purpose first",
@@ -244,6 +281,11 @@ const seeds: ServiceSeed[] = [
       "Include airport-to-stay transport in your itinerary planning. Share arrival and departure windows, party size and luggage needs. Vehicle, meeting point and costs are agreed as part of the confirmed arrangements.",
     image: media.nairobi,
     gallery: [media.kigali, media.nairobi],
+    faq: {
+      question: "What information is needed to plan a transfer?",
+      answer:
+        "Share the airport, approximate arrival or departure time, number of passengers and luggage requirements.",
+    },
     highlights: [
       [
         "Join the dots",
@@ -271,6 +313,11 @@ const seeds: ServiceSeed[] = [
       "All AMAJO tours longer than one day include accommodation for scheduled overnight stays. Tell us about your preferred setting, room arrangements and comfort level. Specific properties, room types, rates and availability are confirmed in your tailored quote.",
     image: media.sunrise,
     gallery: [media.kivu, media.coast, media.sunrise],
+    faq: {
+      question: "When will I know where I’m staying?",
+      answer:
+        "Your tailored quote confirms the property, room type and availability for each scheduled overnight stay.",
+    },
     highlights: [
       [
         "Included overnight stays",
@@ -295,9 +342,14 @@ const seeds: ServiceSeed[] = [
     introduction:
       "Begin with a feeling. Build a journey that feels like yours.",
     overview:
-      "Start with a country, a particular experience or simply a little curiosity. Bring together places, travel time and overnight stays in a route shaped around your priorities. Development journey concepts are a starting point for discussion.",
+      "Start with a country or an experience you’re looking forward to. Build a route that leaves enough time for the places you want to see, transfers and overnight stays.",
     image: media.rwanda,
     gallery: [media.mara, media.uganda, media.rwanda],
+    faq: {
+      question: "Do I need to know my exact route before planning?",
+      answer:
+        "Start with the places or experiences you care most about and the time you have. A route can take shape from there.",
+    },
     highlights: [
       ["Across borders", "Explore Rwanda, Uganda, Kenya or a combination."],
       [
@@ -311,34 +363,27 @@ const seeds: ServiceSeed[] = [
     ],
   },
 ];
-export const services: Service[] = seeds.map((seed) => ({
-  ...seed,
-  countries: seed.countries ?? allCountries,
-  experiences: seed.experiences ?? [],
-  contentSource: "development-fixture",
-  benefits: seed.highlights.map(([title, description]) => ({
-    title,
-    description,
-  })),
-  process: planningProcess,
-  faqs: [
-    {
-      question: "Can this be part of a longer journey?",
-      answer:
-        "Yes. Use this service as a starting preference when exploring a tailored itinerary across the relevant destinations. The final route and arrangements require confirmation.",
-    },
-    {
-      question: "Is accommodation included?",
-      answer:
-        "All tours longer than one day include accommodation for scheduled overnight stays. Specific properties and room types are confirmed in the tailored quote. A standalone service does not automatically add overnight accommodation.",
-    },
-    {
-      question: "Can I book this online?",
-      answer:
-        "Online booking and inquiry delivery are not available in this development website. You can explore the planning form, but no request or reservation is created.",
-    },
-  ],
-}));
+export const services: Service[] = seeds.map(
+  ({ faq, highlights, ...seed }) => ({
+    ...seed,
+    countries: seed.countries ?? allCountries,
+    experiences: seed.experiences ?? [],
+    contentSource: "development-fixture",
+    benefits: highlights.map(([title, description]) => ({
+      title,
+      description,
+    })),
+    process: planningProcess,
+    faqs: [
+      faq,
+      {
+        question: "Is accommodation included?",
+        answer:
+          "All tours longer than one day include accommodation for scheduled overnight stays. Specific properties and room types are confirmed in the tailored quote. A standalone service does not automatically add overnight accommodation.",
+      },
+    ],
+  }),
+);
 
 export const aboutContent: AboutContent = {
   introduction:
@@ -398,9 +443,9 @@ export const contactFAQs: FAQ[] = [
       "The website covers Rwanda, Uganda and Kenya. You can choose one country or explore a combination in the quote planning form.",
   },
   {
-    question: "Can I send an inquiry now?",
+    question: "What should I include in a travel inquiry?",
     answer:
-      "Sending is not available yet. The contact and quote interfaces let you check your details, but do not store or deliver messages. Verified contact channels will be published when approved.",
+      "Include the places or activities that interest you, the time you have, your group size and any questions about the trip.",
   },
   {
     question: "Does a multi-day tour include accommodation?",

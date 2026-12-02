@@ -322,6 +322,7 @@ Dependencies: P4; Supabase development project access and approved environment v
 - [ ] Implement typed published-read repositories and replace production fixture reads.
 - [ ] Implement transactional publication, validated Server Actions and cache invalidation.
 - [ ] Connect quote/contact durable intake, idempotency, anti-spam and outbox infrastructure.
+- [ ] After quote and contact intake pass end-to-end checks, update availability copy on both forms, the confirmation screen and all planner calls to action. Verify the displayed status and receipt behavior against the connected service.
 - [ ] Implement invitation-only staff authentication and server authorization.
 - [ ] Test clean migration/reset, real form storage, failure recovery, published-only reads and role isolation.
 - [ ] Recheck P2–P4 against live data; run typecheck/lint/build/integration checks.
@@ -404,6 +405,7 @@ Deliverable: deployed, monitored site and handed-over CMS. Acceptance: productio
 
 - [ ] Verified business identity, addresses, phone/WhatsApp/email, prices and policies.
 - [ ] Approved imagery/licenses, staff bios, testimonial consent and accreditation evidence.
+- [ ] Review visitor copy before launch. Approve service descriptions, FAQs and photography across all ten service pages, and replace or remove remaining development, preview and placeholder language in the public catalog, About, Contact, quote flow, policy pages and metadata. Check that sample itineraries are clearly identified wherever they remain, and that the site makes only verified claims about prices, permits, availability and inquiry delivery.
 - [ ] Reproducible install/build and deployment configuration with secrets managed externally.
 - [ ] Separate development/production Supabase projects and restricted production access.
 - [ ] Versioned migrations, rollback/recovery plan and tested restore.
@@ -411,13 +413,14 @@ Deliverable: deployed, monitored site and handed-over CMS. Acceptance: productio
 - [ ] Validated anonymous forms, abuse limits, private CRM and monitored notification retries.
 - [ ] Working SEO, redirects, public cache invalidation and optimized assets.
 - [ ] Security/accessibility/browser checks with recorded evidence.
+- [ ] Upgrade the pinned Next.js version to a patched release and rerun the production dependency audit and browser checks. The 2026-12-02 audit flagged Next.js 16.4.4. See the [Next.js security release](https://nextjs.org/blog/november-2026-security-release).
 - [ ] Administrator content guide and operator runbook with incident/backup/retention ownership.
 
 ## 16. Current progress, known issues and next work
 
 Current phase: Phase 4 supporting pages and inquiry interfaces complete and verified on `feat/phase-4-public-pages`, based on the Phase 3 PR #2 merge `542bb2f`; awaiting feature-branch PR review. Services, About, Contact, three-step Quote and draft policies use typed content boundaries. Forms validate locally and cannot send or create receipts. Live data, submitted inquiries and staff management remain later dependencies; Phase 5 has not started.
 
-Known issues: npm audit reports 16 moderate development-only findings in the Next/ESLint lint dependency chain, rooted in the minimatch glob-amplification advisory. Production dependency audit reports zero vulnerabilities. ESLint 9.39.5 is deprecated upstream but retained because the selected Next configuration's React/import/accessibility plugins reject ESLint 10; an attempted upgrade was reverted rather than leaving invalid peers. Do not force npm audit's proposed incompatible downgrades or a cross-major minimatch override. Track compatible upstream updates before production readiness. Backend/authentication remain intentionally unimplemented; `/admin` contains only an informational layout shell, no private data or management actions. Original reference defects and unverified business content still need resolution in their corresponding phases.
+Known issues: the 2026-12-02 production dependency audit reported one moderate affected package, Next.js 16.4.4. A patched upgrade and repeat verification are on the launch checklist. The earlier full audit also flagged 16 moderate findings in the development lint dependency chain, rooted in the minimatch glob-amplification advisory. ESLint 9.39.5 is deprecated upstream but retained because the selected Next configuration's React/import/accessibility plugins reject ESLint 10; an attempted upgrade was reverted rather than leaving invalid peers. Do not force npm audit's proposed incompatible downgrades or a cross-major minimatch override. Track compatible upstream updates before production readiness. Backend/authentication remain intentionally unimplemented; `/admin` contains only an informational layout shell, no private data or management actions. Original reference defects and unverified business content still need resolution in their corresponding phases.
 
 Dependencies/blockers:
 
@@ -431,6 +434,8 @@ Exact next task: review and accept [Phase 4 PR #3](https://github.com/db2910/Ama
 GitHub gates satisfied: Phase 1 was pushed before Phase 2; Phase 2 PR #1 merge was confirmed before Phase 3. Phase 3 PR #2 merge was confirmed on 2026-11-05 at `542bb2f`; local main fast-forwarded before creating the Phase 4 feature branch. Synchronization results are recorded in PROJECT_STATUS.md.
 
 ## 17. Progress report format and history
+
+2026-12-02 — Phase 4 service detail review: placed credited photography in the first two sections of all ten detail pages. The pages lead with a service summary and planner link, followed by the gallery, highlights and destination links. Removed editorial development banners from Services and About, and rewrote FAQ copy around traveler questions. Phase 5 now tracks delivery status copy after verified intake. The production checklist tracks review of public copy, sample itineraries and approved service content before launch.
 
 2026-11-05 — Phase 4 Services spacing review: reduced the Services intro's top padding from 96px to 24px at widths of 1024px and above, bringing the Home / Services breadcrumb closer to the navbar. Direct Edge browser measurements passed at 390/768/1024/1440/1920px with no horizontal overflow; mobile/tablet spacing is unchanged and the desktop screenshot was reviewed. Scoped zero-warning ESLint and production build (including strict TypeScript) passed. This refinement stays on Phase 4 PR #3; Phase 5 remains unstarted.
 

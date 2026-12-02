@@ -230,7 +230,7 @@ export const catalogDestinations: Destination[] = destinations.map(
       {
         question: "Are the journeys on this website available to book?",
         answer:
-          "These are clearly labelled development concepts, not confirmed departures. Multi-day tours include accommodation; specific properties, prices, permits and availability remain to be confirmed. No booking or quote request is submitted here.",
+          "The itineraries are examples of possible trips. Dates, prices, places to stay and permits need to be confirmed for each trip.",
       },
       {
         question: "Can I combine countries?",
@@ -434,7 +434,7 @@ export const catalogAttractions: Attraction[] = attractionSeeds.map(
       {
         question: `How can I include ${name} in a journey?`,
         answer:
-          "Explore the related development concepts below, then use the quote link to carry the place into the upcoming planning form. No travel arrangements are made by this preview.",
+          "Explore the sample itineraries below or start with this destination in the journey planner.",
       },
       {
         question: "Are permits, access and activities guaranteed?",
@@ -761,7 +761,7 @@ export const catalogTours: Tour[] = tourSeeds.map(
         {
           question: "Is this a confirmed AMAJO departure?",
           answer:
-            "No. This is development content for exploring the website. There is no confirmed departure, starting price, permit allocation or accommodation booking.",
+            "This sample itinerary shows one possible route. Dates, prices, permits and accommodation are confirmed for each trip.",
         },
         {
           question: "Can the itinerary be adapted?",
@@ -771,7 +771,7 @@ export const catalogTours: Tour[] = tourSeeds.map(
         {
           question: "What happens when I select Request a Quote?",
           answer:
-            "The link carries this concept’s identifier to the clearly labelled Phase 4 planning preview. It does not submit an inquiry or reserve travel.",
+            "The journey planner opens with this itinerary selected so you can add your dates and preferences.",
         },
       ],
     };

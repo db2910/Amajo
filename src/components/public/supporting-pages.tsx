@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Breadcrumbs,
-  CatalogHero,
+  FAQList,
   FAQSection,
   QuoteCTA,
   TourCollection,
@@ -32,14 +32,24 @@ import type { BusinessPolicy, Service } from "@/features/content/types";
 import { media } from "@/data/catalog";
 import { planningProcess } from "@/data/public-content";
 
-export function ContentNotice() {
+function ServicePlannerCTA({ href = "/request-a-quote" }: { href?: string }) {
   return (
-    <div className="border-y bg-sand/50">
-      <Container className="py-3 text-sm text-muted-foreground">
-        Development content · Service descriptions and brand copy await business
-        publication review. No booking or inquiry delivery is available.
+    <Section className="py-12 md:py-16">
+      <Container>
+        <div className="rounded-xl bg-cocoa p-7 text-background md:p-12">
+          <h2 className="section-title">Start planning your trip</h2>
+          <p className="mt-4 max-w-xl text-background/85">
+            Put your destinations, dates and preferences together in the journey
+            planner. Sending a request is currently unavailable.
+          </p>
+          <Button asChild className="mt-6">
+            <Link href={href}>
+              Open the journey planner <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
       </Container>
-    </div>
+    </Section>
   );
 }
 export function PlanningProcess({
@@ -160,7 +170,6 @@ export async function ServicesPage() {
           </div>
         </Container>
       </Section>
-      <ContentNotice />
       <Section id="services" className="scroll-mt-24 py-12 md:py-16">
         <Container>
           <SectionHeading title="What would you like to experience?" />
@@ -198,22 +207,7 @@ export async function ServicesPage() {
         </Container>
       </Section>
       <PlanningProcess />
-      <Section className="py-12 md:py-16">
-        <Container>
-          <div className="rounded-xl bg-cocoa p-7 text-background md:p-12">
-            <h2 className="section-title">Start planning your trip</h2>
-            <p className="mt-4 max-w-xl text-background/85">
-              Explore the journey planner to put your destinations, dates and
-              preferences together. Sending a request is currently unavailable.
-            </p>
-            <Button asChild className="mt-6">
-              <Link href="/request-a-quote">
-                Open the journey planner <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-        </Container>
-      </Section>
+      <ServicePlannerCTA />
     </>
   );
 }
@@ -222,120 +216,120 @@ export async function ServicePage({ service }: { service: Service }) {
     catalog.destinations(),
     publicContent.serviceTours(service),
   ]);
+  const serviceDestinations = destinations.filter((destination) =>
+    service.countries.includes(destination.slug),
+  );
+  const plannerHref = `/request-a-quote?service=${service.slug}`;
   return (
     <>
-      <CatalogHero
-        eyebrow="A thoughtfully tailored service"
-        title={service.name}
-        description={service.introduction}
-        image={service.image}
-        centered
-      >
-        <Button asChild className="mt-7">
-          <Link href={`/request-a-quote?service=${service.slug}`}>
-            Plan with this service
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
-      </CatalogHero>
-      <ContentNotice />
-      <Container>
-        <Breadcrumbs
-          items={[
-            { name: "Services", href: "/services" },
-            { name: service.name },
-          ]}
-        />
-      </Container>
-      <Section>
+      <Section className="bg-sand/30 pt-0 pb-10 md:pt-2 md:pb-14">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.5fr]">
-            <SectionHeading
-              eyebrow="A little closer"
-              title="Considered around you."
-            />
-            <p className="text-lg text-muted-foreground">{service.overview}</p>
-          </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {service.benefits.map((benefit, i) => (
-              <div
-                className="border-t border-primary/30 pt-6"
-                key={benefit.title}
-              >
-                <span className="text-sm text-primary">0{i + 1}</span>
-                <h3 className="mt-4 text-2xl">{benefit.title}</h3>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {benefit.description}
-                </p>
+          <Breadcrumbs
+            items={[
+              { name: "Services", href: "/services" },
+              { name: service.name },
+            ]}
+          />
+          <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+            <figure className="min-w-0 lg:order-last">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-sand sm:aspect-[16/8] lg:aspect-[5/4]">
+                <Image
+                  src={service.image.src}
+                  alt={service.image.alt}
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1359px) 55vw, 690px"
+                  className="object-cover"
+                />
               </div>
-            ))}
+              <figcaption className="mt-2 text-xs text-muted-foreground">
+                <MediaCredit media={service.image} />
+              </figcaption>
+            </figure>
+            <div className="min-w-0">
+              <h1 className="display-title text-balance">{service.name}</h1>
+              <p className="mt-5 max-w-lg text-lg text-muted-foreground">
+                {service.summary}
+              </p>
+              <Button asChild className="mt-6">
+                <Link href={plannerHref}>
+                  Plan with this service
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </Container>
       </Section>
-      <PlanningProcess process={service.process} />
-      <Section>
+      <Section className="py-12 md:py-16">
         <Container>
-          <SectionHeading
-            eyebrow="Find your setting"
-            title="Places to bring the idea to life."
-          />
-          <div className="mt-9 grid gap-5 md:grid-cols-3">
-            {destinations
-              .filter((d) => service.countries.includes(d.slug))
-              .map((d) => (
-                <Link
-                  key={d.slug}
-                  href={`/destinations/${d.slug}`}
-                  className="group relative flex min-h-64 items-end overflow-hidden rounded-lg bg-cocoa p-6 text-white"
-                >
-                  <Image
-                    src={d.image}
-                    alt={d.imageAlt}
-                    fill
-                    sizes="(max-width: 767px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-cocoa to-transparent" />
-                  <span className="relative flex w-full items-center justify-between font-display text-3xl">
-                    Explore {d.name}
-                    <ArrowUpRight aria-hidden="true" />
-                  </span>
-                </Link>
-              ))}
+          <SectionHeading title="What to expect" />
+          <div className="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+            <MediaGallery
+              images={service.gallery}
+              title={service.name}
+              layout="single"
+            />
+            <div className="min-w-0">
+              <p className="text-muted-foreground">{service.overview}</p>
+              <ul className="mt-5 divide-y border-y">
+                {service.benefits.map((benefit) => (
+                  <li key={benefit.title} className="py-3">
+                    <h3 className="font-sans text-sm font-semibold">
+                      {benefit.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {benefit.description}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="mt-5 font-sans text-sm font-semibold">
+                Where to go
+              </h3>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {serviceDestinations.map((destination) => (
+                  <li key={destination.slug}>
+                    <Link
+                      href={`/destinations/${destination.slug}`}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-primary hover:bg-sand/50"
+                    >
+                      {destination.name}
+                      <ArrowUpRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Container>
       </Section>
       {tours.length > 0 && (
         <Section className="bg-sand/35">
           <Container>
-            <SectionHeading
-              eyebrow="From an idea to an outline"
-              title="Journeys with this experience."
-            />
-            <p className="mt-4 mb-9 text-muted-foreground">
-              Development concepts for inspiration; arrangements and prices
-              require confirmation.
-            </p>
-            <TourCollection tours={tours} />
+            <SectionHeading title="Sample itineraries">
+              <p>
+                Explore possible routes and paces. Dates, arrangements and
+                prices are confirmed individually.
+              </p>
+            </SectionHeading>
+            <div className="mt-7">
+              <TourCollection tours={tours} />
+            </div>
           </Container>
         </Section>
       )}
-      <Section>
+      <PlanningProcess process={service.process} />
+      <Section className="py-12 md:py-16">
         <Container>
-          <div className="mb-9">
-            <SectionHeading
-              eyebrow="A sense of place"
-              title="Picture the possibilities."
-            />
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
+            <SectionHeading title="Frequently asked questions" />
+            <FAQList faqs={service.faqs} />
           </div>
-          <MediaGallery images={service.gallery} title={service.name} />
         </Container>
       </Section>
-      <FAQSection faqs={service.faqs} />
-      <QuoteCTA
-        title="Let’s start with what moves you."
-        href={`/request-a-quote?service=${service.slug}`}
-      />
+      <ServicePlannerCTA href={plannerHref} />
     </>
   );
 }
@@ -378,7 +372,6 @@ export async function AboutPage() {
           </figure>
         </Container>
       </Section>
-      <ContentNotice />
       <Section>
         <Container>
           <div className="grid items-center gap-12 lg:grid-cols-2">

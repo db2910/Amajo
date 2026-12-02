@@ -23,6 +23,14 @@ Updated: 2026-12-02 (Africa/Johannesburg).
 
 ## Phase 4 Services review — 2026-12-02
 
+- Refined all ten service detail pages. The opening now pairs the service name, short summary and planner link with a full-color photo. The next section shows a distinct photo and gallery alongside practical highlights and country links. Sample itineraries, planning steps and two focused FAQs follow.
+- Removed the editorial development notice from Services and About. Replaced development language in service, contact and catalog FAQs with traveler guidance. Sample trip labels and the planner's availability message describe the current experience. The implementation plan now tracks delivery-copy changes after Phase 5 intake is verified and a public copy review before launch.
+- Confirmed all ten service pages at 360px and 1440px in Edge. Both lead photos loaded on every page, service prefill links were correct, and no page overflowed. Reviewed mobile and desktop screenshots of primate trekking and accommodation.
+- Lint, 67 unit tests and the production build with TypeScript passed. All 27 Playwright checks in `public-pages.spec.ts` and `catalog.spec.ts` passed in Edge against the production build, including accessibility scans, keyboard gallery controls and service prefill.
+- The production dependency audit flagged Next.js 16.4.4 as a moderate affected package. The build succeeded on retry after the upgrade notice. A patched upgrade and repeat audit are on the production checklist. See the [Next.js security release](https://nextjs.org/blog/november-2026-security-release).
+
+### Services overview
+
 - Reorganized `/services` around custom itinerary planning, four experiences, three travel styles and two practical arrangements. Each card has one short summary and one detail link. The overview includes the multi-day accommodation policy, a shorter planning process and a clear link to the journey planner with its sending status.
 - Production build (including TypeScript), ESLint and all 67 unit tests passed. The initial public-page browser run passed 14 of 15 checks. The 360px accessibility scan caught the quote form while it was becoming interactive. Updated the scan to wait until the relevant form is ready and reran the 360px and 1440px checks successfully.
 - Direct Edge checks at 360, 768, 1024, 1440 and 1920px confirmed section order, ten distinct service links, the browse anchor and no horizontal overflow. Verified the planner link and reviewed the mobile and desktop screenshots. The changes are part of [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3).
