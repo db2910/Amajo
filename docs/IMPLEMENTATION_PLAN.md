@@ -413,14 +413,14 @@ Deliverable: deployed, monitored site and handed-over CMS. Acceptance: productio
 - [ ] Validated anonymous forms, abuse limits, private CRM and monitored notification retries.
 - [ ] Working SEO, redirects, public cache invalidation and optimized assets.
 - [ ] Security/accessibility/browser checks with recorded evidence.
-- [ ] Upgrade the pinned Next.js version to a patched release and rerun the production dependency audit and browser checks. The 2026-12-02 audit flagged Next.js 16.4.4. See the [Next.js security release](https://nextjs.org/blog/november-2026-security-release).
+- [x] Upgrade Next.js from 16.4.4 to 16.4.6. The 2026-12-02 production dependency audit reported zero vulnerabilities after the upgrade, and all 60 browser tests passed. See the [Next.js security release](https://nextjs.org/blog/november-2026-security-release).
 - [ ] Administrator content guide and operator runbook with incident/backup/retention ownership.
 
 ## 16. Current progress, known issues and next work
 
 Current phase: Phase 4 supporting pages and inquiry interfaces complete and verified on `feat/phase-4-public-pages`, based on the Phase 3 PR #2 merge `542bb2f`; awaiting feature-branch PR review. Services, About, Contact, three-step Quote and draft policies use typed content boundaries. Forms validate locally and cannot send or create receipts. Live data, submitted inquiries and staff management remain later dependencies; Phase 5 has not started.
 
-Known issues: the 2026-12-02 production dependency audit reported one moderate affected package, Next.js 16.4.4. A patched upgrade and repeat verification are on the launch checklist. The earlier full audit also flagged 16 moderate findings in the development lint dependency chain, rooted in the minimatch glob-amplification advisory. ESLint 9.39.5 is deprecated upstream but retained because the selected Next configuration's React/import/accessibility plugins reject ESLint 10; an attempted upgrade was reverted rather than leaving invalid peers. Do not force npm audit's proposed incompatible downgrades or a cross-major minimatch override. Track compatible upstream updates before production readiness. Backend/authentication remain intentionally unimplemented; `/admin` contains only an informational layout shell, no private data or management actions. Original reference defects and unverified business content still need resolution in their corresponding phases.
+Known issues: the production dependency audit flagged Next.js 16.4.4 on 2026-12-02. After upgrading to 16.4.6, `npm.cmd audit --omit=dev` reported zero vulnerabilities. The full audit still reports eight findings in development dependencies, including one critical `cross-spawn` finding and seven moderate findings. Review compatible development dependency fixes separately. ESLint 9.39.5 remains pinned because the selected React, import and accessibility plugins reject ESLint 10. Backend and authentication remain scheduled for Phase 5. Original reference defects and unverified business content still need resolution in their corresponding phases.
 
 Dependencies/blockers:
 

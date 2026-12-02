@@ -21,6 +21,13 @@ Updated: 2026-12-02 (Africa/Johannesburg).
 - Phase 3 pre-commit review: 42 intended files; zero credential-pattern matches and zero sensitive paths. Original Stitch references and package manifests/lockfile are unchanged. Dependencies, environment secrets, build output, temporary files and test reports remain ignored; `.env.example` remains tracked with placeholders only.
 - Standing workflow: after each verified phase, review staged content for secrets, update both progress documents, commit, push and verify. Use feature branches/reviewed PRs for substantial changes; never force-push, overwrite remote history or automatically merge a phase PR.
 
+## Next.js security patch — 2026-12-02
+
+- Pinned `next` and `eslint-config-next` to 16.4.6. Regenerated the corresponding npm lock entries and confirmed that the installed Next.js and ESLint plugin match the pin. See the [Next.js security release](https://nextjs.org/blog/november-2026-security-release).
+- `npm.cmd audit --omit=dev` reported zero vulnerabilities. The full audit reported eight development dependency findings, including one critical finding in `cross-spawn` and seven moderate findings. They require a separate compatibility review.
+- Type checking, lint, the production build and all 67 unit tests passed. All 60 Edge browser tests passed against the production build using two workers, including the large-screen, inquiry and accessibility checks.
+- The existing dev server on port 3000 was running during installation. Windows retained a locked copy of the previous compiler in an npm temporary directory. Restart the dev server to load the patched compiler and runtime.
+
 ## Large-screen layout review — 2026-12-02
 
 - Finding: on 2560px monitors the 1360px container left about 600px of empty space on each side, so content filled only half the screen. Phones, laptops and 1080p monitors were unaffected.
@@ -129,8 +136,8 @@ All exact versions are in `package.json` and `package-lock.json`.
 
 | Packages | Versions |
 | --- | --- |
-| Next.js / React / React DOM | 16.4.4 / 19.3.1 / 19.3.1 |
-| TypeScript / ESLint / eslint-config-next | 6.0.3 / 9.39.5 / 16.4.4 |
+| Next.js / React / React DOM | 16.4.6 / 19.3.1 / 19.3.1 |
+| TypeScript / ESLint / eslint-config-next | 6.0.3 / 9.39.5 / 16.4.6 |
 | Tailwind / Tailwind PostCSS | 4.3.4 / 4.3.4 |
 | Lucide / Motion | 1.67.0 / 14.9.0 |
 | Zod / React Hook Form / hookform resolvers | 4.6.7 / 7.91.0 / 7.0.1 |
