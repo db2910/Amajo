@@ -87,7 +87,7 @@ export default async function Page({
             </div>
           ) : (
             result && (
-              <div className="grid items-start gap-8 lg:grid-cols-[270px_minmax(0,1fr)] xl:gap-10">
+              <div className="grid items-start gap-8 lg:grid-cols-[16.875rem_minmax(0,1fr)] xl:gap-10">
                 <DesktopFilters filters={filters} />
                 <div className="min-w-0">
                   <ResultsControls

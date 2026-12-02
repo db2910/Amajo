@@ -4,7 +4,7 @@ import { Container } from "@/components/layout/primitives";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16.25rem_1fr]">
       <aside className="border-b bg-cocoa p-6 text-background lg:min-h-dvh lg:border-r lg:border-b-0">
         <Brand compact />
         <div className="mt-10 border-t border-background/20 pt-6">

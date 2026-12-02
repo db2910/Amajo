@@ -98,7 +98,7 @@ export function PublicHeader() {
                   className="size-3.5 transition-transform [[data-state=open]>&]:rotate-180"
                 />
               </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="absolute top-full -left-20 w-[680px] pt-4 text-cocoa">
+              <NavigationMenu.Content className="absolute top-full -left-20 w-[42.5rem] pt-4 text-cocoa">
                 <div className="rounded-lg border bg-background p-6 shadow-floating">
                   <div className="mb-4 flex items-center justify-between border-b pb-4">
                     <span className="eyebrow text-primary">
@@ -178,7 +178,8 @@ export function PublicHeader() {
                     href={link.href}
                     className={cn(
                       navItem,
-                      pathname === link.href &&
+                      (pathname === link.href ||
+                        pathname.startsWith(`${link.href}/`)) &&
                         "underline decoration-primary decoration-2 underline-offset-8",
                     )}
                     aria-current={pathname === link.href ? "page" : undefined}
@@ -206,7 +207,7 @@ export function PublicHeader() {
               <Menu aria-hidden="true" className="size-6" />
             </Button>
           </DrawerTrigger>
-          <DrawerContent className="w-full max-w-[420px] sm:w-full">
+          <DrawerContent className="w-full max-w-[26.25rem] sm:w-full">
             <DrawerHeader className="border-b px-6 py-6">
               <DrawerTitle className="font-display text-2xl">
                 Explore AMAJO

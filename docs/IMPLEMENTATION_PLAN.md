@@ -1,6 +1,6 @@
 # AMAJO implementation plan
 
-Last updated: 2026-11-05 (Africa/Johannesburg).
+Last updated: 2026-12-02 (Africa/Johannesburg).
 
 ## 1. Purpose and working rules
 
@@ -8,7 +8,7 @@ Build a secure, responsive East African tours website and administrative CMS for
 
 This document is the implementation roadmap. Read it with `PROJECT_STATUS.md` before every resumed session. Preserve the original Stitch exports. Review the relevant screenshot and HTML before each visual implementation. Execute phases in order, verify behavior, then update both documents. A rendered screen is not a completed feature. Check a task only when its acceptance criteria are met; describe partial work separately.
 
-Checklist convention: `- [ ]` means not started or incomplete; `- [x]` means verified completed. Phases 1–2 are complete and merged into `main`. PR #1 merge was verified on 2026-11-04 at `9565cf2`; local main fast-forwarded and `feat/phase-3-destinations-tours` created. Phase 3 implementation and acceptance checks are complete and pushed; [PR #2](https://github.com/db2910/Amajo/pull/2) awaits user review, not merged. Phase 4 has not started.
+Checklist convention: `- [ ]` means not started or incomplete; `- [x]` means verified completed. Phases 1–3 are merged into `main`. Phase 3 [PR #2](https://github.com/db2910/Amajo/pull/2) merge was verified on 2026-11-05 at `542bb2f`; local main fast-forwarded safely before creating `feat/phase-4-public-pages`. Phase 4 implementation and acceptance checks are complete, awaiting feature-branch PR review. Phase 5 has not started.
 
 Launch scope: three countries, tours and experiences, attractions, services, company information, quote/contact intake, and a complete CMS and inquiry workflow. No customer accounts, checkout, payments, live booking inventory, permit procurement, aviation integrations, satellite tracking, currency conversion, or newsletter delivery in the baseline. These appear in reference artwork but are separate products. Journal/blog routes are conditional on business scope confirmation; their schema and implementation slot are reserved below. Greeting animation does not imply a translated website.
 
@@ -128,7 +128,7 @@ Use the homepage reference as the public visual baseline and the dashboard refer
 
 `DESIGN.md` has conflicting frontmatter and prose tokens: primary `#a43700` versus `#D95B26`, canvas `#fcf9f4` versus `#FBF8F3`, and differing radii in exports. Initial canonical decisions: canvas `#fcf9f4`, dark cocoa `#2C140E`, primary action `#a43700`, decorative orange `#D95B26`, gold `#D4A359`, sand `#EFE8DE`, sage `#4A5D4E`. Validate contrast for each actual text/background pair; decorative orange/gold must not become small text without a passing check. Document token changes centrally.
 
-Playfair Display for display/headings, Plus Jakarta Sans for body/UI, licensed self-hosted font files when acquired and system fallbacks until then. Base body text 16px/26px; do not inherit the reference's tiny metadata everywhere. Hero headings scale from 38px/44px on mobile to 56px/64px desktop. Container maximum 1360px; mobile gutters 20px, desktop 32px; major sections 64–128px apart. Inputs/buttons 8px radius, cards 16px, hero imagery 24px. Preserve the supplied logo without cropping; provide a readable brand lockup for narrow headers.
+Playfair Display for display/headings, Plus Jakarta Sans for body/UI, licensed self-hosted font files when acquired and system fallbacks until then. Base body text 16px/26px; do not inherit the reference's tiny metadata everywhere. Hero headings scale from 38px/44px on mobile to 56px/64px desktop. Container maximum 1360px (`85rem`); mobile gutters 20px, desktop 32px. Above 1920px the root font size scales with the viewport (`clamp(100%, 0.83333vw, 131.25%)`), so rem-based type, spacing and the container grow together up to 21px root / 1785px container at about 2560px; up to 1920px nothing changes and the visitor's own font-size preference remains the minimum. Express layout dimensions in rem rather than fixed px so they follow this scale; borders, shadows and focus outlines may stay in px; major sections 64–128px apart. Inputs/buttons 8px radius, cards 16px, hero imagery 24px. Preserve the supplied logo without cropping; provide a readable brand lockup for narrow headers.
 
 Mobile-first layouts: under 768px single-column forms and cards; 768–1023px two-column content where readable; 1024px+ full navigation and editorial grids. Collapse admin sidebar to a drawer and tables to scrollable, labelled regions or key-field cards. Sticky quote CTA cannot obscure content, browser zoom, or keyboard focus. Images use deliberate aspect ratios, responsive sizes and focal points. Galleries have accessible controls and textual alternatives. Itineraries and FAQs use accessible disclosure controls. Target WCAG 2.2 AA, 44px touch controls, visible focus, skip link, semantic landmarks, field labels and announced errors. Greetings cycle Hello, Muraho, Habari, Bonjour; respect reduced motion and keep a stable accessible name without repetitive live announcements.
 
@@ -299,14 +299,18 @@ Verified 2026-11-04: strict typecheck, zero-warning ESLint, final production bui
 
 Dependencies: P3; quote/contact schemas, approved content structure.
 
-- [ ] Services overview and detail pages, About and Contact.
-- [ ] Quote form sections, progressive validation, prefill and confirmation route.
-- [ ] Contact form, privacy/terms/permit pages and verified contact actions.
-- [ ] Resolve journal scope; implement public articles only if included.
-- [ ] Verify form validation/keyboard behavior; keep submission unavailable until durable P5 integration.
-- [ ] Run checks and responsive review against references.
+- [x] Services overview and ten detail pages, About and Contact.
+- [x] Quote form sections, progressive validation, recognized prefill and server-gated confirmation route.
+- [x] Contact form and draft privacy/terms/permit pages; conditional contact actions prepared, no unverified channels published.
+- [x] Journal excluded from current scope without business opt-in; no article routes/navigation exposed.
+- [x] Verify form validation, state preservation and keyboard behavior; sending stays unavailable until durable P5 integration.
+- [x] Run checks and responsive review against references.
 
 Files/modules: supporting routes, quote/contact components, validation schemas, policy templates. Deliverable: public page structure and validated form UI. Acceptance: forms preserve input on error, show accurate delivery state, and contain no invented policies/business claims. Production form acceptance is explicitly deferred to P5. Next: backend.
+
+Verified 2026-11-05: strict typecheck, zero-warning ESLint, 67 unit tests and final production build passed. The full Edge/Chromium run passed all 41 existing regression checks and 14 of 15 new checks; corrected the remaining no-JavaScript notice and improved touched-date revalidation, then all 15 Phase 4 checks passed on the final source (1.2m). Coverage includes all roadmap widths, ten service routes/404s, keyboard gallery/focus, form errors/step preservation/date/count/consent/phone rules, every tour prefill and rejected context, unavailable Send/no POST, disabled controls without JavaScript, forged confirmation and draft/noindex policy pages, plus tested axe A/AA scans. Screenshots of public pages and form steps reviewed at 360/1440px. No packages/assets added or original references changed. Contacts, biographies, service publication and policies await business approval; fixtures and disabled delivery remain explicit. See `PHASE_4_PUBLIC_PAGES.md`. Phase 5 requires Phase 4 review and acceptance first.
+
+2026-12-02 Services review: the overview now leads with custom itinerary planning and groups the other nine services into experiences, travel styles and practical arrangements. Short cards link to all ten detail pages. The practical section explains included multi-day accommodation, and the overview closes with three planning steps and a link to the planner. Verified on [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3) with the checks recorded in `PROJECT_STATUS.md`.
 
 ### Phase 5 — Database and Backend
 
@@ -318,6 +322,7 @@ Dependencies: P4; Supabase development project access and approved environment v
 - [ ] Implement typed published-read repositories and replace production fixture reads.
 - [ ] Implement transactional publication, validated Server Actions and cache invalidation.
 - [ ] Connect quote/contact durable intake, idempotency, anti-spam and outbox infrastructure.
+- [ ] After quote and contact intake pass end-to-end checks, update availability copy on both forms, the confirmation screen and all planner calls to action. Verify the displayed status and receipt behavior against the connected service.
 - [ ] Implement invitation-only staff authentication and server authorization.
 - [ ] Test clean migration/reset, real form storage, failure recovery, published-only reads and role isolation.
 - [ ] Recheck P2–P4 against live data; run typecheck/lint/build/integration checks.
@@ -400,6 +405,7 @@ Deliverable: deployed, monitored site and handed-over CMS. Acceptance: productio
 
 - [ ] Verified business identity, addresses, phone/WhatsApp/email, prices and policies.
 - [ ] Approved imagery/licenses, staff bios, testimonial consent and accreditation evidence.
+- [ ] Review visitor copy before launch. Approve service descriptions, FAQs and photography across all ten service pages, and replace or remove remaining development, preview and placeholder language in the public catalog, About, Contact, quote flow, policy pages and metadata. Check that sample itineraries are clearly identified wherever they remain, and that the site makes only verified claims about prices, permits, availability and inquiry delivery.
 - [ ] Reproducible install/build and deployment configuration with secrets managed externally.
 - [ ] Separate development/production Supabase projects and restricted production access.
 - [ ] Versioned migrations, rollback/recovery plan and tested restore.
@@ -407,26 +413,33 @@ Deliverable: deployed, monitored site and handed-over CMS. Acceptance: productio
 - [ ] Validated anonymous forms, abuse limits, private CRM and monitored notification retries.
 - [ ] Working SEO, redirects, public cache invalidation and optimized assets.
 - [ ] Security/accessibility/browser checks with recorded evidence.
+- [x] Upgrade Next.js from 16.4.4 to 16.4.6. The 2026-12-02 production dependency audit reported zero vulnerabilities after the upgrade, and all 60 browser tests passed. See the [Next.js security release](https://nextjs.org/blog/november-2026-security-release).
 - [ ] Administrator content guide and operator runbook with incident/backup/retention ownership.
 
 ## 16. Current progress, known issues and next work
 
-Current phase: Phase 3 destinations and tour discovery complete, including verified 2026-11-05 centered heroes, enlarged greeting, photographic tours hero and included multi-day accommodation, on `feat/phase-3-destinations-tours`; [PR #2](https://github.com/db2910/Amajo/pull/2) is open for review and has not been merged. Phase 2 PR #1 is merged at `9565cf2`; local main was safely synchronized first. Completed functionality includes country/attraction discovery, typed catalog relationships, working URL search/filter/sort/pagination, individual itineraries/galleries/FAQs/related tours, validated quote-context links and experiences. Phase 4 has not started. Live data, submitted inquiries and staff management remain later dependencies.
+Current phase: Phase 4 supporting pages and inquiry interfaces complete and verified on `feat/phase-4-public-pages`, based on the Phase 3 PR #2 merge `542bb2f`; awaiting feature-branch PR review. Services, About, Contact, three-step Quote and draft policies use typed content boundaries. Forms validate locally and cannot send or create receipts. Live data, submitted inquiries and staff management remain later dependencies; Phase 5 has not started.
 
-Known issues: npm audit reports 16 moderate development-only findings in the Next/ESLint lint dependency chain, rooted in the minimatch glob-amplification advisory. Production dependency audit reports zero vulnerabilities. ESLint 9.39.5 is deprecated upstream but retained because the selected Next configuration's React/import/accessibility plugins reject ESLint 10; an attempted upgrade was reverted rather than leaving invalid peers. Do not force npm audit's proposed incompatible downgrades or a cross-major minimatch override. Track compatible upstream updates before production readiness. Backend/authentication remain intentionally unimplemented; `/admin` contains only an informational layout shell, no private data or management actions. Original reference defects and unverified business content still need resolution in their corresponding phases.
+Known issues: the production dependency audit flagged Next.js 16.4.4 on 2026-12-02. After upgrading to 16.4.6, `npm.cmd audit --omit=dev` reported zero vulnerabilities. The full audit still reports eight findings in development dependencies, including one critical `cross-spawn` finding and seven moderate findings. Review compatible development dependency fixes separately. ESLint 9.39.5 remains pinned because the selected React, import and accessibility plugins reject ESLint 10. Backend and authentication remain scheduled for Phase 5. Original reference defects and unverified business content still need resolution in their corresponding phases.
 
 Dependencies/blockers:
 
 1. No remaining Phase 1 environment blocker. Existing IDE processes can retain the old PATH: run `.\dev.cmd` from the project root to use the provisioned runtime immediately, fully restart VS Code, or use the session PATH initialization command in `README.md`.
-2. Supabase project access is needed before P5 integration; it does not block fixture-based Phase 3.
+2. Supabase project access is needed before P5 integration; it does not block fixture-based P2–P4 interfaces.
 3. Business-approved contacts/content, image rights and conditional journal scope are needed before content publication.
 4. Email provider/domain verification is needed for P8 delivery; hosting/domain/secrets and operational owner are needed for P10.
 
-Exact next task: review and accept [Phase 3 PR #2](https://github.com/db2910/Amajo/pull/2). Do not automatically merge. Only after Phase 3 review and acceptance may Phase 4 supporting pages and validated form UI begin. Keep durable submissions and protected dashboards in their scheduled phases.
+Exact next task: review and accept [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3), open against main after verified commit/push `409d64d`. Do not automatically merge or start Phase 5 before Phase 4 review and acceptance. Obtain an isolated Supabase development project/configuration for the next phase. Keep durable submissions and protected dashboards in their scheduled phases.
 
-GitHub gate satisfied: Phase 1 was pushed and verified before Phase 2; Phase 2 PR #1 merge was confirmed on 2026-11-04 before Phase 3. Local main fast-forwarded to `9565cf2`, then the dedicated Phase 3 branch was created. Final Phase 3 push/PR verification is recorded in PROJECT_STATUS.md.
+GitHub gates satisfied: Phase 1 was pushed before Phase 2; Phase 2 PR #1 merge was confirmed before Phase 3. Phase 3 PR #2 merge was confirmed on 2026-11-05 at `542bb2f`; local main fast-forwarded before creating the Phase 4 feature branch. Synchronization results are recorded in PROJECT_STATUS.md.
 
 ## 17. Progress report format and history
+
+2026-12-02 — Large-screen layout review: on 2560px monitors the fixed 1360px container used only half the screen. Added root font-size scaling above 1920px and converted fixed-pixel layout values (container, hero heights, sidebars, menu/drawer widths, logo, small labels) to rem; wide-screen image `sizes` now request larger files. Up to 1920px the layout is unchanged. Lint, typecheck, 67 unit tests, production build and all 60 Edge browser tests passed, including new 1440/1920/2560/3440px scaling checks. Stays on Phase 4 PR #3; Phase 5 remains unstarted.
+
+2026-12-02 — Phase 4 service detail review: placed credited photography in the first two sections of all ten detail pages. The pages lead with a service summary and planner link, followed by the gallery, highlights and destination links. Removed editorial development banners from Services and About, and rewrote FAQ copy around traveler questions. Phase 5 now tracks delivery status copy after verified intake. The production checklist tracks review of public copy, sample itineraries and approved service content before launch.
+
+2026-11-05 — Phase 4 Services spacing review: reduced the Services intro's top padding from 96px to 24px at widths of 1024px and above, bringing the Home / Services breadcrumb closer to the navbar. Direct Edge browser measurements passed at 390/768/1024/1440/1920px with no horizontal overflow; mobile/tablet spacing is unchanged and the desktop screenshot was reviewed. Scoped zero-warning ESLint and production build (including strict TypeScript) passed. This refinement stays on Phase 4 PR #3; Phase 5 remains unstarted.
 
 For each completed phase record: Phase Completed; Implemented; Verification (actual commands/results); Outstanding Issues; Next Step. Update this plan and `PROJECT_STATUS.md` together after meaningful changes. If acceptance is incomplete, report the phase as in progress.
 
@@ -444,4 +457,6 @@ For each completed phase record: Phase Completed; Implemented; Verification (act
 
 2026-11-04 — Phase 3 synchronization: implementation commit `efa7c38` pushed to `origin/feat/phase-3-destinations-tours`, matching local/remote hashes and upstream verified. [PR #2](https://github.com/db2910/Amajo/pull/2) opened against main, not merged. This documentation-only synchronization record follows the implementation commit; final HEAD is rechecked after push. Next: user review/acceptance before Phase 4.
 
-2026-11-05 — Phase 3 review refinements: centered homepage hero text/actions/value strip, enlarged greeting with accessible pause/resume, photographic centered tours hero and confirmed multi-day accommodation across all tour cards/details/inclusions/overnight notes/FAQs. Specific properties and rates remain for the tailored quote. Fixed the navigation library's hidden focus-helper dimensions/pointer hit area while preserving Tab/Shift+Tab. Verification: strict typecheck, final production build, ESLint and changed-file lint, 39 unit tests and all 41 Edge/Chromium browser tests passed (2.5m); screenshots reviewed at 360/1440/1920px. No new packages/assets or original reference changes. Commit/push these revisions to the existing Phase 3 PR #2 and verify synchronization; Phase 4 remains unstarted.
+2026-11-05 — Phase 3 review refinements: centered homepage hero text/actions/value strip, enlarged greeting with accessible pause/resume, photographic centered tours hero and confirmed multi-day accommodation across all tour cards/details/inclusions/overnight notes/FAQs. Specific properties and rates remain for the tailored quote. Fixed the navigation library's hidden focus-helper dimensions/pointer hit area while preserving Tab/Shift+Tab. Verification: strict typecheck, final production build, ESLint and changed-file lint, 39 unit tests and all 41 Edge/Chromium browser tests passed (2.5m); screenshots reviewed at 360/1440/1920px. No new packages/assets or original reference changes. Revisions were pushed to Phase 3 PR #2 and subsequently merged at `542bb2f` before Phase 4 began.
+
+2026-11-05 — **Phase Completed:** Phase 4 — Supporting Public Pages implementation. **Implemented:** ten services/detail template, About, Contact, three-step quote planner with authoritative prefill, shared validation and unavailable Server Action contracts, guarded receipt route and draft policy pages; journal excluded without opt-in. **Verification:** strict typecheck, final build, zero-warning lint, 67 unit tests; all 41 existing browser regressions passed and the final targeted Phase 4 run passed all 15 checks (1.2m), including no-JavaScript guards and touched-date recovery. Desktop/mobile visuals reviewed. **Outstanding Issues:** verified business content/contacts/policies and Phase 5 persistence/auth remain dependencies; no delivery, booking or final legal approval is claimed. Existing development-only lint advisory and wider/manual browser QA remain. **Next Step:** review and accept [PR #3](https://github.com/db2910/Amajo/pull/3). Implementation `409d64d` was pushed with matching local/remote hashes and upstream verified; a documentation-only synchronization commit follows. Do not automatically merge or start Phase 5.
