@@ -239,7 +239,7 @@ export async function ServicePage({ service }: { service: Service }) {
                   fill
                   loading="eager"
                   fetchPriority="high"
-                  sizes="(max-width: 1023px) 100vw, (max-width: 1359px) 55vw, 690px"
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1359px) 55vw, (max-width: 1920px) 690px, 36vw"
                   className="object-cover"
                 />
               </div>
@@ -390,7 +390,7 @@ export async function AboutPage() {
               </p>
             </div>
             <figure>
-              <div className="relative aspect-[4/5] max-h-[520px] overflow-hidden rounded-xl">
+              <div className="relative aspect-[4/5] max-h-[32.5rem] overflow-hidden rounded-xl">
                 <Image
                   src={media.uganda.src}
                   alt={media.uganda.alt}

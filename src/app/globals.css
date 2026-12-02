@@ -71,6 +71,13 @@
 }
 
 @layer base {
+  /* Large-screen scaling: below ~1920px this resolves to 100% (the visitor's
+     own default size), so phones, tablets, laptops and 1080p monitors are
+     unchanged. On wider monitors rem-based type, spacing and the 85rem
+     container grow together, up to 131.25% (21px at defaults, ~2560px). */
+  html {
+    font-size: clamp(100%, 0.83333vw, 131.25%);
+  }
   * {
     @apply border-border;
   }

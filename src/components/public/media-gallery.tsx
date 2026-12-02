@@ -41,7 +41,7 @@ export function MediaGallery({
               src={images[0].src}
               alt={images[0].alt}
               fill
-              sizes="(max-width: 1023px) 100vw, (max-width: 1359px) 50vw, 640px"
+              sizes="(max-width: 1023px) 100vw, (max-width: 1359px) 50vw, (max-width: 1920px) 640px, 33vw"
               className="object-cover"
             />
           </div>
@@ -56,7 +56,7 @@ export function MediaGallery({
         <div
           className={`grid gap-3 ${images.length > 1 ? "md:grid-cols-[1.5fr_1fr]" : ""}`}
         >
-          <div className="relative min-h-80 overflow-hidden rounded-lg md:min-h-[480px]">
+          <div className="relative min-h-80 overflow-hidden rounded-lg md:min-h-[30rem]">
             <Image
               src={images[0].src}
               alt={images[0].alt}

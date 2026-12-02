@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function Container({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("mx-auto w-full max-w-[1360px] px-5 md:px-8", className)}
+      className={cn("mx-auto w-full max-w-[85rem] px-5 md:px-8", className)}
       {...props}
     />
   );

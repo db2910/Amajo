@@ -162,7 +162,7 @@ export function QuoteForm({
     )(event);
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21.25rem] xl:gap-14">
       <form
         onChange={() => setChecked(false)}
         noValidate
@@ -478,7 +478,7 @@ export function QuoteForm({
                     </InquirySelect>
                   )}
                 </InquiryField>
-                <div className="grid gap-6 sm:grid-cols-[1fr_130px]">
+                <div className="grid gap-6 sm:grid-cols-[1fr_8.125rem]">
                   <InquiryField
                     id="quote-budget"
                     label="Approximate total trip budget (optional)"
@@ -709,7 +709,7 @@ export function QuoteForm({
                 "Open landscape in the Maasai Mara, Kenya"
               }
               fill
-              sizes="(max-width: 1023px) 100vw, 340px"
+              sizes="(max-width: 1023px) 100vw, (max-width: 1920px) 340px, 18vw"
               className="object-cover"
             />
           </div>

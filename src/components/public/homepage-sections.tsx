@@ -163,7 +163,7 @@ export function FeaturedDestinations({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-7 text-white">
-                    <p className="mb-2 text-[11px] font-semibold tracking-[0.1em] uppercase">
+                    <p className="mb-2 text-[0.6875rem] font-semibold tracking-[0.1em] uppercase">
                       {item.eyebrow}
                     </p>
                     <div className="flex items-center justify-between">
@@ -208,7 +208,7 @@ export function TourCard({ tour }: { tour: TourSummary }) {
           sizes="(max-width: 767px) 100vw, 33vw"
           className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transform-none"
         />
-        <span className="absolute top-4 left-4 rounded-full bg-background px-3 py-1.5 text-[10px] font-semibold tracking-wide uppercase">
+        <span className="absolute top-4 left-4 rounded-full bg-background px-3 py-1.5 text-[0.625rem] font-semibold tracking-wide uppercase">
           Journey inspiration
         </span>
       </Link>

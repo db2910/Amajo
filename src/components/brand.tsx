@@ -13,18 +13,24 @@ export function Brand({ compact = false }: { compact?: boolean }) {
         alt=""
         width={747}
         height={731}
-        sizes={compact ? "52px" : "72px"}
+        sizes={
+          compact
+            ? "(min-width: 1921px) 69px, 52px"
+            : "(min-width: 1921px) 95px, 72px"
+        }
         style={{ aspectRatio: "747 / 731" }}
         priority
         className={
-          compact ? "h-auto w-[52px] rounded-md" : "h-auto w-[72px] rounded-md"
+          compact
+            ? "h-auto w-[3.25rem] rounded-md"
+            : "h-auto w-[4.5rem] rounded-md"
         }
       />
       <span className="flex flex-col">
         <span className="font-display text-2xl leading-tight tracking-wide">
           AMAJO
         </span>
-        <span className="mt-1 text-[10px] font-semibold tracking-[0.16em] uppercase">
+        <span className="mt-1 text-[0.625rem] font-semibold tracking-[0.16em] uppercase">
           Essence of Africa
         </span>
       </span>

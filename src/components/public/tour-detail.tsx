@@ -186,7 +186,7 @@ export async function TourDetail({ tour }: { tour: Tour }) {
       </div>
       <Section className="pt-12">
         <Container>
-          <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22.5rem]">
             <div className="min-w-0 space-y-16">
               <section id="overview" className="scroll-mt-28">
                 <SectionHeading

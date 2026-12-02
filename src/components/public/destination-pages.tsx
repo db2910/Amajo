@@ -61,7 +61,7 @@ export async function DestinationsOverview() {
                 className="grid overflow-hidden rounded-xl border bg-card lg:grid-cols-2"
               >
                 <div
-                  className={`relative min-h-80 lg:min-h-[460px] ${index % 2 ? "lg:order-2" : ""}`}
+                  className={`relative min-h-80 lg:min-h-[28.75rem] ${index % 2 ? "lg:order-2" : ""}`}
                 >
                   <Image
                     src={destination.image}

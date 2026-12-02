@@ -21,6 +21,12 @@ Updated: 2026-12-02 (Africa/Johannesburg).
 - Phase 3 pre-commit review: 42 intended files; zero credential-pattern matches and zero sensitive paths. Original Stitch references and package manifests/lockfile are unchanged. Dependencies, environment secrets, build output, temporary files and test reports remain ignored; `.env.example` remains tracked with placeholders only.
 - Standing workflow: after each verified phase, review staged content for secrets, update both progress documents, commit, push and verify. Use feature branches/reviewed PRs for substantial changes; never force-push, overwrite remote history or automatically merge a phase PR.
 
+## Large-screen layout review — 2026-12-02
+
+- Finding: on 2560px monitors the 1360px container left about 600px of empty space on each side, so content filled only half the screen. Phones, laptops and 1080p monitors were unaffected.
+- Fix: `html { font-size: clamp(100%, 0.83333vw, 131.25%) }` in `globals.css`. It resolves to 100% up to 1920px, then grows to 21px at about 2560px. The container is now `85rem` (1360px at 16px, 1785px at 21px). Fixed-pixel layout values were converted to rem: catalog hero heights, destination/gallery minimum heights, tours filter, tour sidebar and quote sidebar columns, header menu and mobile drawer widths, logo width, small labels, the admin sidebar and the About image limit. Image `sizes` caps now switch to viewport-relative values above 1920px. Tailwind breakpoints use the initial rem in media queries and are unaffected. Ultrawide 3440px screens reach the cap, so wider side margins remain there by design.
+- Verification: `npm.cmd run lint` (zero warnings), `npm.cmd run typecheck`, `npm.cmd test` (67 passed), `npm.cmd run build` passed. `PLAYWRIGHT_CHANNEL=msedge`, `PLAYWRIGHT_PORT=3100`, `npm.cmd run test:e2e`: all 60 passed in 6.0m. The total includes the new `large-screens.spec.ts` checks, which confirm root size, container width and no overflow on seven routes at 1440/1920/2560/3440px. Before/after screenshots of Home, Services and a tour detail at 1920/2560/3440px were reviewed against the dev server. The user's dev server on 3000 was preserved.
+
 ## Phase 4 Services review — 2026-12-02
 
 - Refined all ten service detail pages. The opening now pairs the service name, short summary and planner link with a full-color photo. The next section shows a distinct photo and gallery alongside practical highlights and country links. Sample itineraries, planning steps and two focused FAQs follow.

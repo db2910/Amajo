@@ -77,7 +77,7 @@ export function CatalogHero({
 }) {
   return (
     <div
-      className={`relative isolate flex overflow-hidden bg-cocoa text-background ${centered ? "min-h-[480px] items-center text-center md:min-h-[540px]" : "min-h-[540px] items-end md:min-h-[640px]"}`}
+      className={`relative isolate flex overflow-hidden bg-cocoa text-background ${centered ? "min-h-[30rem] items-center text-center md:min-h-[33.75rem]" : "min-h-[33.75rem] items-end md:min-h-[40rem]"}`}
     >
       <Image
         src={image.src}
