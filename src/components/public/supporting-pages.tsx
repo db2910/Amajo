@@ -30,7 +30,7 @@ import { catalog } from "@/features/catalog/repository";
 import { publicContent } from "@/features/content/repository";
 import type { BusinessPolicy, Service } from "@/features/content/types";
 import { media } from "@/data/catalog";
-import { planningProcess } from "@/data/public-content";
+import type { PlanningStep } from "@/features/content/types";
 
 function ServicePlannerCTA({ href = "/request-a-quote" }: { href?: string }) {
   return (
@@ -40,7 +40,7 @@ function ServicePlannerCTA({ href = "/request-a-quote" }: { href?: string }) {
           <h2 className="section-title">Start planning your trip</h2>
           <p className="mt-4 max-w-xl text-background/85">
             Put your destinations, dates and preferences together in the journey
-            planner. Sending a request is currently unavailable.
+            planner and send them to the AMAJO team.
           </p>
           <Button asChild className="mt-6">
             <Link href={href}>
@@ -52,11 +52,8 @@ function ServicePlannerCTA({ href = "/request-a-quote" }: { href?: string }) {
     </Section>
   );
 }
-export function PlanningProcess({
-  process = planningProcess,
-}: {
-  process?: Service["process"];
-}) {
+export function PlanningProcess({ process }: { process: PlanningStep[] }) {
+  if (!process.length) return null;
   return (
     <Section className="bg-sand/40">
       <Container>
@@ -108,7 +105,10 @@ function ServiceCard({ service }: { service: Service }) {
   );
 }
 export async function ServicesPage() {
-  const services = await publicContent.services();
+  const [services, planningProcess] = await Promise.all([
+    publicContent.services(),
+    publicContent.planningProcess(),
+  ]);
   const itinerary = services.find(
     (service) => service.category === "itinerary-planning",
   );
@@ -206,7 +206,7 @@ export async function ServicesPage() {
           </div>
         </Container>
       </Section>
-      <PlanningProcess />
+      <PlanningProcess process={planningProcess} />
       <ServicePlannerCTA />
     </>
   );

@@ -25,9 +25,13 @@ Open `http://localhost:3000` for the homepage. `/foundation` is the interactive 
 
 The homepage includes responsive navigation, accessible menus/drawer, the multilingual greeting with pause/reduced-motion controls, URL-based tour search, editorial sections and the deep cocoa footer. `/destinations` has three country guides and 15 attraction pages; `/tours` searches nine development concepts with combinable filters, sorting and pagination. Individual trip pages provide galleries, ordered itineraries, planning notes and related concepts. `/experiences` links six interests into filtered results. Tours are clearly labelled development concepts with no invented prices or availability. Multi-day tours include accommodation; specific properties and room types require confirmation.
 
-`/services` and its ten detail pages, `/about` and `/contact` are implemented. `/request-a-quote` is a three-step planner with validated tour/service/place prefill, travel preferences, local form checks and preserved step state. Send actions are disabled; nothing is saved or delivered. Forms do not transmit personal details, including when JavaScript is disabled. A direct visit to `/request-a-quote/confirmation` cannot create a receipt. `/privacy`, `/terms` and `/permit-policy` are clearly labelled draft outlines awaiting business approval; verified contacts and team records are unconfigured. Journal is outside the current scope. See [public page/inquiry contracts](docs/PHASE_4_PUBLIC_PAGES.md), [catalog contracts](docs/PHASE_3_CATALOG.md), [historical route contracts](docs/PHASE_2_ROUTE_CONTRACTS.md) and [image credits](docs/IMAGE_CREDITS.md).
+`/services` and its ten detail pages, `/about` and `/contact` are implemented. `/request-a-quote` is a three-step planner with validated tour/service/place prefill, travel preferences, local form checks and preserved step state. Sending stores the inquiry in Supabase and shows a reference only after it is saved; a failed send keeps every entry. Forms never transmit personal details without JavaScript, and a direct visit to `/request-a-quote/confirmation` cannot create a receipt. No email is sent yet (Phase 8). `/privacy`, `/terms` and `/permit-policy` are clearly labelled draft outlines awaiting business approval; verified contacts and team records are unconfigured. Journal is outside the current scope. See [public page/inquiry contracts](docs/PHASE_4_PUBLIC_PAGES.md), [catalog contracts](docs/PHASE_3_CATALOG.md), [historical route contracts](docs/PHASE_2_ROUTE_CONTRACTS.md) and [image credits](docs/IMAGE_CREDITS.md).
 
-No environment file is required for Phase 1. Copy `.env.example` to `.env.local` when configuration is needed. Leave Supabase values blank until real integration begins; a URL and publishable key must be supplied together. Never use a privileged key in any `NEXT_PUBLIC_` variable. Environment errors report variable names, not values.
+## Database and backend (Phase 5)
+
+Content and inquiries live in Supabase. Copy `.env.example` to `.env.local` and fill in the development project's URL, publishable key, secret key and an `INTAKE_SECRET` (see the comments in `.env.example`). With Supabase configured, pages read published content from the database and the quote/contact forms store inquiries (view them in the Supabase dashboard under Table Editor). Without it, local development falls back to the fixtures in `src/data`; production builds refuse that fallback. Never use a privileged key in any `NEXT_PUBLIC_` variable. Environment errors report variable names, not values.
+
+Schema changes are versioned migrations applied with the Supabase CLI; the development seed is generated from the fixtures. See [supabase/README.md](supabase/README.md) and the [Phase 5 plan and results](docs/PHASE_5_BACKEND_PLAN.md). Staff authentication is invitation-only; sign-in screens and the protected dashboard arrive in Phase 6.
 
 ## Verify
 
@@ -37,6 +41,7 @@ npm.cmd run lint
 npm.cmd test
 npm.cmd run build
 npm.cmd run test:e2e
+npm.cmd run test:integration   # needs the Supabase development project in .env.local
 ```
 
 Browser tests run against the production build on `127.0.0.1:3000`. Install Chromium once with `npx.cmd playwright install chromium`, or use an installed Edge browser in PowerShell:

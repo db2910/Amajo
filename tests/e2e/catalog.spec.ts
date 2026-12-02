@@ -286,9 +286,9 @@ test("trip itinerary, gallery, related links and validated quote context work", 
   await expect(page.locator("main")).toContainText(
     "Selected concept: Savanna to the Sea",
   );
-  await expect(page.locator("main")).toContainText(
-    "No inquiry has been submitted",
-  );
+  // Following a quote link only pre-fills the planner; nothing is sent until Send is used.
+  await expect(page.locator("main")).toContainText("Your details stay private");
+  await expect(page).toHaveURL("/request-a-quote?tour=kenya-savanna-and-sea");
   await page.goto("/request-a-quote?tour=unknown");
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "not recognized",

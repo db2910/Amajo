@@ -167,13 +167,14 @@ describe("quote validation", () => {
 });
 
 describe("authoritative submission boundary", () => {
-  it("never reports successful persistence or delivery for a valid contact", async () => {
+  it("revalidates contact payloads on the server", async () => {
     expect(await validateContactSubmission(validContact)).toMatchObject({
-      success: false,
-      status: "unavailable",
-      fieldErrors: {},
+      ok: true,
     });
-    expect((await validateContactSubmission({})).status).toBe("invalid");
+    expect(await validateContactSubmission({})).toMatchObject({
+      success: false,
+      status: "invalid",
+    });
   });
   it("revalidates unknown tour/service references on the server", async () => {
     const tour = await validateQuoteSubmission(
@@ -187,29 +188,27 @@ describe("authoritative submission boundary", () => {
       fieldErrors: { tour: [expect.any(String)] },
     });
     expect(
-      (
-        await validateQuoteSubmission(
-          { ...validQuote, service: "invented" },
-          lookup,
-          today,
-        )
-      ).status,
-    ).toBe("invalid");
+      await validateQuoteSubmission(
+        { ...validQuote, service: "invented" },
+        lookup,
+        today,
+      ),
+    ).toMatchObject({ success: false, status: "invalid" });
   });
-  it("returns unavailable for recognized context without inventing a receipt", async () => {
+  it("accepts recognized context without inventing a receipt", async () => {
     const result = await validateQuoteSubmission(
       { ...validQuote, tour: catalogTours[0].slug, service: services[0].slug },
       lookup,
       today,
     );
-    expect(result).toMatchObject({ success: false, status: "unavailable" });
+    expect(result).toMatchObject({ ok: true });
     expect(result).not.toHaveProperty("reference");
   });
   it("does not look up context when the payload fails basic validation", async () => {
     const local = { tour: vi.fn(), service: vi.fn() };
-    expect((await validateQuoteSubmission({}, local, today)).status).toBe(
-      "invalid",
-    );
+    expect(await validateQuoteSubmission({}, local, today)).toMatchObject({
+      status: "invalid",
+    });
     expect(local.tour).not.toHaveBeenCalled();
     expect(local.service).not.toHaveBeenCalled();
   });

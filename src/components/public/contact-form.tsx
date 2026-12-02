@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useRef, useState } from "react";
+import { useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, LockKeyhole } from "lucide-react";
+import { CheckCircle2, Send } from "lucide-react";
 import { contactSchema, type ContactInput } from "@/features/inquiries/schemas";
+import { submitContact } from "@/features/inquiries/actions";
+import { submissionMessages } from "@/features/inquiries/messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,9 +14,27 @@ import { ErrorSummary } from "@/components/ui/field";
 import {
   checkboxClass,
   DeliveryNotice,
+  HoneypotField,
   InquiryField,
   useInquiryReady,
 } from "./inquiry-controls";
+
+const fields = [
+  "fullName",
+  "email",
+  "phone",
+  "subject",
+  "message",
+  "privacyConsent",
+] as const;
+const empty: ContactInput = {
+  fullName: "",
+  email: "",
+  phone: "",
+  subject: "",
+  message: "",
+  privacyConsent: false,
+};
 
 export function ContactForm() {
   const ready = useInquiryReady();
@@ -22,45 +42,61 @@ export function ContactForm() {
     register,
     handleSubmit,
     setFocus,
+    setError,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
     shouldFocusError: false,
-    defaultValues: {
-      fullName: "",
-      email: "",
-      phone: "",
-      subject: "",
-      message: "",
-      privacyConsent: false,
-    },
+    defaultValues: empty,
   });
-  const [checked, setChecked] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [sentReference, setSentReference] = useState("");
+  const idempotencyKey = useRef("");
+  const honeypot = useRef<HTMLInputElement>(null);
   const summary = Object.entries(errors).map(([key, value]) => ({
     id: `contact-${key}`,
     message: value.message ?? "Check this field.",
   }));
+
+  const onValid = async (data: ContactInput) => {
+    setSendError("");
+    setSentReference("");
+    idempotencyKey.current ||= crypto.randomUUID();
+    const result = await submitContact(data, {
+      idempotencyKey: idempotencyKey.current,
+      website: honeypot.current?.value ?? "",
+    }).catch(() => null);
+    if (!result) {
+      // Network failure: nothing confirmed. Entries stay; a retry reuses the same key.
+      setSendError(submissionMessages.error);
+      return;
+    }
+    if (result.success) {
+      // Only after the server confirmed the message was stored.
+      setSentReference(result.reference);
+      idempotencyKey.current = "";
+      reset(empty);
+      return;
+    }
+    if (result.status === "conflict") idempotencyKey.current = "";
+    const known = fields.filter((key) => result.fieldErrors[key]?.length);
+    for (const key of known)
+      setError(key, { message: result.fieldErrors[key][0] });
+    setSendError(result.formError);
+    if (known[0]) setFocus(known[0] as FieldPath<ContactInput>);
+  };
+
   return (
     <form
-      onChange={() => setChecked(false)}
+      onChange={() => setSendError("")}
       noValidate
-      onSubmit={handleSubmit(
-        () => setChecked(true),
-        (invalid) => {
-          setChecked(false);
-          const first = (
-            [
-              "fullName",
-              "email",
-              "phone",
-              "subject",
-              "message",
-              "privacyConsent",
-            ] as const
-          ).find((key) => invalid[key]);
+      onSubmit={(event) =>
+        handleSubmit(onValid, (invalid) => {
+          const first = fields.find((key) => invalid[key]);
           if (first) setFocus(first);
-        },
-      )}
+        })(event)
+      }
       className="space-y-6"
       aria-label="Contact AMAJO"
     >
@@ -155,8 +191,8 @@ export function ContactForm() {
               }
             />
             <span>
-              I consent to AMAJO using my details to respond when inquiry
-              delivery is available. Read the{" "}
+              I consent to AMAJO storing my details to reply to my message.
+              Read the{" "}
               <Link href="/privacy" className="text-primary underline">
                 draft privacy notice
               </Link>
@@ -172,28 +208,27 @@ export function ContactForm() {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="outline" disabled={isSubmitting}>
-            {isSubmitting ? "Checking…" : "Check my details"}
-            <ArrowRight aria-hidden="true" />
-          </Button>
-          <Button type="button" disabled aria-describedby="contact-send-state">
-            <LockKeyhole aria-hidden="true" />
-            Send message
-          </Button>
+        <HoneypotField inputRef={honeypot} id="contact-website" />
+        <Button type="submit" disabled={isSubmitting}>
+          <Send aria-hidden="true" />
+          {isSubmitting ? "Sending…" : "Send message"}
+        </Button>
+        <p role="alert" className="text-sm font-medium text-destructive empty:hidden">
+          {sendError}
+        </p>
+        <div role="status">
+          {sentReference && (
+            <p className="flex items-start gap-3 rounded-lg border border-sage/30 bg-sage/5 p-4 text-sm">
+              <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sage" />
+              <span>
+                Thank you — your message has been received and saved.
+                Reference: <strong>{sentReference}</strong>
+              </span>
+            </p>
+          )}
         </div>
-        <p id="contact-send-state" className="text-sm text-muted-foreground">
-          Sending is unavailable until the inquiry service is connected.
-        </p>
-        <p role="status" className="text-sm font-medium text-sage">
-          {checked &&
-            "Your details pass the form checks. Nothing has been sent or saved."}
-        </p>
         <div hidden={ready}>
-          <p>
-            Enable JavaScript to explore validation. Sending is unavailable in
-            this version.
-          </p>
+          <p>Enable JavaScript to send a message.</p>
         </div>
       </fieldset>
     </form>

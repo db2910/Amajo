@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import {
+  deleteTestInquiries,
+  testClientAddress,
+  testEmail,
+} from "./support/inquiries";
 
 const widths = [360, 390, 768, 1024, 1440];
 const pages = [
@@ -122,17 +127,20 @@ test("all ten service routes, associated journeys and 404s are real pages", asyn
   await expect(page.getByLabel("Kenya", { exact: true })).not.toBeChecked();
 });
 
-test("contact validation preserves input, announces errors and never sends data", async ({
+const createdEmails: string[] = [];
+test.afterAll(async () => deleteTestInquiries(createdEmails));
+
+test("contact validates, keeps input on failure and confirms only stored messages", async ({
   page,
 }) => {
+  const email = testEmail("contact");
+  createdEmails.push(email);
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": testClientAddress() });
   await page.goto("/contact");
   const form = page.getByRole("form", { name: "Contact AMAJO" });
-  const posts: string[] = [];
-  page.on("request", (r) => {
-    if (r.method() === "POST") posts.push(r.url());
-  });
-  await form.getByRole("button", { name: "Check my details" }).click();
-  await expect(form.getByRole("alert")).toContainText("Enter your full name");
+  const send = form.getByRole("button", { name: "Send message", exact: true });
+  await send.click();
+  await expect(form.getByRole("alert").first()).toContainText("Enter your full name");
   await expect(form.getByLabel("Full name (required)")).toBeFocused();
   await axe(page);
   await form.getByLabel("Full name (required)").fill("Example Traveler");
@@ -142,20 +150,29 @@ test("contact validation preserves input, announces errors and never sends data"
     .getByLabel("Message (required)")
     .fill("I would like to explore Rwanda.");
   await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Check my details" }).click();
-  await expect(form.getByRole("alert")).toContainText("valid email");
+  await send.click();
+  await expect(form.getByRole("alert").first()).toContainText("valid email");
   await expect(form.getByLabel("Message (required)")).toHaveValue(
     "I would like to explore Rwanda.",
   );
-  await form.getByLabel("Email (required)").fill("traveler@example.com");
-  await form.getByRole("button", { name: "Check my details" }).click();
-  await expect(form.getByRole("status")).toContainText(
-    "Nothing has been sent or saved",
+  await form.getByLabel("Email (required)").fill(email);
+
+  // A failed delivery keeps every entry and never shows a success state.
+  await page.route("**/contact", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
   );
-  await expect(
-    form.getByRole("button", { name: "Send message", exact: true }),
-  ).toBeDisabled();
-  expect(posts).toEqual([]);
+  await send.click();
+  await expect(form.getByText("could not send your request")).toBeVisible();
+  await expect(form.getByLabel("Email (required)")).toHaveValue(email);
+  await expect(form.getByRole("status")).toBeEmpty();
+  await page.unroute("**/contact");
+
+  // The retry is stored, then confirmed with a reference.
+  await send.click();
+  await expect(form.getByRole("status")).toContainText(
+    /received and saved\. Reference: AMJ-C-[A-Z2-9]{10}/,
+  );
+  await expect(form.getByLabel("Email (required)")).toHaveValue("");
   await expect(page).toHaveURL("/contact");
   await expect(
     page.locator(
@@ -171,12 +188,17 @@ for (const width of widths)
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Only one width sends for real; the others prove a failed send keeps every entry.
+    const sendForReal = width === 1440;
+    const email = testEmail(`quote-${width}`);
+    createdEmails.push(email);
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": testClientAddress() });
+    if (!sendForReal)
+      await page.route("**/request-a-quote", (route) =>
+        route.request().method() === "POST" ? route.abort() : route.continue(),
+      );
     await page.goto("/request-a-quote");
     const form = page.getByRole("form", { name: "Plan your journey" });
-    const posts: string[] = [];
-    page.on("request", (r) => {
-      if (r.method() === "POST") posts.push(r.url());
-    });
     await form.getByRole("button", { name: "Next", exact: true }).click();
     await expect(form.getByRole("alert")).toContainText(
       "Choose at least one destination",
@@ -231,13 +253,11 @@ for (const width of widths)
       page.getByRole("heading", { name: "A few details about you." }),
     ).toBeFocused();
     await page.getByLabel("Full name (required)").fill("Example Traveler");
-    await page
-      .getByLabel("Email address (required)")
-      .fill("traveler@example.com");
+    await page.getByLabel("Email address (required)").fill(email);
     await page.getByLabel("Country of residence (required)").fill("Rwanda");
     await page.getByLabel("Preferred contact method").selectOption("whatsapp");
-    await form.getByRole("button", { name: "Check my details" }).click();
-    await expect(form.getByRole("alert")).toContainText(
+    await form.getByRole("button", { name: "Send quote request" }).click();
+    await expect(form.getByRole("alert").first()).toContainText(
       "phone number is required",
     );
     await page.getByLabel("Phone number (required)").fill("+250 700 123 456");
@@ -266,13 +286,6 @@ for (const width of widths)
     await expect(page.getByLabel("Additional notes (optional)")).toHaveValue(
       "A relaxed pace, please.",
     );
-    await form.getByRole("button", { name: "Check my details" }).click();
-    await expect(form.getByRole("status")).toContainText(
-      "Nothing has been sent or saved",
-    );
-    await expect(
-      form.getByRole("button", { name: "Send quote request" }),
-    ).toBeDisabled();
     await noOverflow(page);
     if (width === 360 || width === 1440) {
       await axe(page);
@@ -285,9 +298,34 @@ for (const width of widths)
         fullPage: true,
       });
     }
-    expect(posts).toEqual([]);
+    await form.getByRole("button", { name: "Send quote request" }).click();
+    if (!sendForReal) {
+      await expect(form.getByText("could not send your request")).toBeVisible();
+      await expect(page).toHaveURL("/request-a-quote");
+      await expect(page.getByLabel("Full name (required)")).toHaveValue(
+        "Example Traveler",
+      );
+      await expect(page.getByLabel("Phone number (required)")).toHaveValue(
+        "+250 700 123 456",
+      );
+      await page.reload();
+      await expect(
+        page.getByLabel("Rwanda", { exact: true }),
+      ).not.toBeChecked();
+      return;
+    }
+    await expect(page).toHaveURL("/request-a-quote/confirmation");
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveText("Your inquiry has been received.");
+    const reference = page.getByText(/Reference: AMJ-Q-[A-Z2-9]{10}/);
+    await expect(reference).toBeVisible();
+    const text = await reference.textContent();
+    // The receipt survives a refresh and nothing personal appears in the URL.
     await page.reload();
-    await expect(page.getByLabel("Rwanda", { exact: true })).not.toBeChecked();
+    await expect(page.getByText(text!)).toBeVisible();
+    expect(page.url()).not.toContain("example.test");
+    await expect(page.locator("main")).not.toContainText(email);
+    await axe(page);
   });
 
 test("all tour prefills and country-owned place context are validated", async ({

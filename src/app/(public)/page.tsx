@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getHomepageContent } from "@/data/homepage";
+import { publicContent } from "@/features/content/repository";
 import {
   HomeHero,
   FeaturedDestinations,
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
     "Discover journeys through Rwanda, Uganda and Kenya. Wildlife, landscapes and cultural experiences, thoughtfully imagined around you.",
 };
 
-export default function Home() {
-  const content = getHomepageContent();
+export default async function Home() {
+  const content = await publicContent.homepage();
   return (
     <>
       <HomeHero />

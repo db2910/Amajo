@@ -31,7 +31,7 @@ export default async function Page() {
             </>
           ) : (
             <p className="mt-6 text-muted-foreground">
-              Sending is not available in this development website. Visiting
+              There is no recent request from this browser to confirm. Visiting
               this page does not submit a request, create a reference or reserve
               a journey.
             </p>

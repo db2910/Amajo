@@ -4,19 +4,37 @@ Updated: 2026-12-02 (Africa/Johannesburg).
 
 ## Current phase
 
-**Phase 4: supporting public pages and inquiry interfaces complete and verified on `feat/phase-4-public-pages`; [PR #3](https://github.com/db2910/Amajo/pull/3) is open for review, not merged. Phase 5 has not started.** Phases 1–3 are merged. Phase 3 [PR #2](https://github.com/db2910/Amajo/pull/2) was confirmed merged on 2026-11-05 at `542bb2f`, local main fast-forwarded safely, then the Phase 4 branch created. Read `IMPLEMENTATION_PLAN.md` and this file before resuming. Later phase checklists remain unchecked.
+**Phase 5: Supabase database and backend — implemented and verified on `feat/phase-5-supabase-backend`; awaiting pull request review. Phase 6 has not started.** Phase 4 [PR #3](https://github.com/db2910/Amajo/pull/3) was merged on 2026-12-02 at `61ba18e` (confirmed through the GitHub API: merged, head `2917e16`) and the Phase 5 branch was created from that `main`. Plan and results: [`PHASE_5_BACKEND_PLAN.md`](PHASE_5_BACKEND_PLAN.md).
+
+- Development database: Supabase project `amajo tours`, linked with the CLI by the project owner (browser login; no password shared). Public sign-up is disabled. Eight migrations and the development seed are applied; all sample content is published and labelled `development-fixture`.
+- Public pages read published snapshots from Supabase; quote and contact forms store inquiries transactionally (idempotent, rate-limited, honeypot) and show success only after the commit. Quote receipts use a signed httpOnly cookie; nothing personal is in URLs.
+- Open items: the publishing Server Action/cache invalidation, invitation action, provisioning script and media service are implemented but await end-to-end exercise with Phase 6 staff sign-in.
+- Dependencies added (exact pins): `@supabase/supabase-js` 2.119.0, `@supabase/ssr` 0.12.7, `sharp` 0.35.5 (already present through Next.js, now direct), dev `supabase` CLI 3.2.0. New server-only setting `INTAKE_SECRET` (generated locally into `.env.local`, never committed).
+
+## Phase 5 verification — 2026-12-02
+
+- `npx supabase db push --remote --include-seed`: migrations 1–3 applied; migration 4 failed on a policy-name quoting error (`%L` instead of `%I`), rolled back in its own transaction and succeeded after the fix, followed by the seed. No reset was needed.
+- `npx supabase db lint --remote --level warning`: builder volatility warnings fixed by `20261202130000`; one intentional unused-parameter note remains. `npm.cmd run db:types` regenerated the database types.
+- `npm.cmd run typecheck`, `npm.cmd run lint`: passed. `npm.cmd test`: 90 passed (new: intake result paths, receipts, fingerprints, snapshot schemas, catalog core, image validation/EXIF stripping, fixture guard).
+- `npm.cmd run test:integration`: 37 passed against the development project with temporary staff accounts (anonymous denial on 17 tables and all write/RPC/storage paths; publication isolation, guard and validation; append-only revisions; transactional intake, replay, conflict, invalid input and rate limit; agent/editor/administrator isolation; notes; forged role changes; deactivation; last-administrator guard; staged-media access). Postgres logs independently show the expected permission, RLS and guard errors. The first run exposed missing API-role grants (fixed by `20261202133000`); cleanup exposed that append-only history blocked deleting a staff account (fixed by `20261202140000`/`20261202141000`). The suite now fails if test accounts cannot be deleted; afterwards the project contained zero inquiries, staff profiles or auth users.
+- `npm.cmd run build`: passed; 44 pages generated from published database content.
+- `PLAYWRIGHT_CHANNEL=msedge`, `PLAYWRIGHT_PORT=3100`, `npm.cmd run test:e2e`: 59 of 60 passed in 6.6m; the one failure expected the removed "No inquiry has been submitted" notice. After updating that assertion the catalog suite passed 12/12. Coverage includes real contact and quote submission (unique `example.test` addresses, deleted afterwards), aborted-request failure recovery with every entry preserved, refresh-safe receipts without personal data in URLs, the forged-confirmation guard and no-JavaScript safety. Database-only migrations applied after the browser run do not affect public flows.
+- `npm.cmd audit --omit=dev`: zero vulnerabilities. Full audit: the same eight development-only findings as before.
+- Dev server on port 3000 was restarted to load `INTAKE_SECRET`; `/`, a tour page, `/services`, `/contact` and `/request-a-quote` return 200.
+
+**Phase 4 (historical):** supporting public pages and inquiry interfaces were completed and verified on `feat/phase-4-public-pages`. Phases 1–3 are merged. Phase 3 [PR #2](https://github.com/db2910/Amajo/pull/2) was confirmed merged on 2026-11-05 at `542bb2f`, local main fast-forwarded safely, then the Phase 4 branch created. Read `IMPLEMENTATION_PLAN.md` and this file before resuming. Later phase checklists remain unchecked.
 
 ## GitHub and version control
 
 - Repository: `https://github.com/db2910/Amajo.git`, remote `origin`; existing authenticated Git workflow retained, with credentials outside the repository.
-- Current branch: `feat/phase-4-public-pages`, created from synchronized `main`/`origin/main` at `542bb2f63df451a8c5dcc072b486588c70494bb0`. The initial working tree was clean. Fetch, switch to main and fast-forward-only integration succeeded without conflicts or discarding work.
+- Current branch: `feat/phase-5-supabase-backend`, created from synchronized `main`/`origin/main` at `61ba18e` (Phase 4 merge, pushed and confirmed merged on GitHub 2026-12-02). Earlier: `feat/phase-4-public-pages` from `542bb2f`.
 - Phase 2 [PR #1](https://github.com/db2910/Amajo/pull/1) was confirmed merged on 2026-11-04 before any Phase 3 implementation. No force-push or history rewrite was used.
 - Phase 1 foundation: `c223deb`; Phase 2 implementation: `7549b3a`, with documentation follow-ups through `f325a70` and merge `9565cf2`.
 - Phase 3 baseline implementation commit: `efa7c3897da9dae06b64a734fd0e01305308819d` — `feat: implement destinations and tour discovery`. Push succeeded with matching local/remote feature branch hashes and upstream `origin/feat/phase-3-destinations-tours` verified. A documentation-only synchronization commit follows; use `git log -1` for the current documentation-inclusive HEAD.
 - Phase 3 review work: `ae2d69d` — `feat: center heroes and include multi-day accommodation`, following baseline synchronization commit `20dda34`. These verified refinements were committed/pushed on the Phase 3 branch and are included in merge `542bb2f`.
 - Phase 3 review: [PR #2](https://github.com/db2910/Amajo/pull/2) was merged by the user on 2026-11-05 at `542bb2f63df451a8c5dcc072b486588c70494bb0`; verified through authenticated GitHub tooling before Phase 4.
 - Phase 4 implementation commit: `409d64d2aa8644aa2a2278b25ff18216f2aa95af` — `feat: implement public services and inquiry pages`. Push succeeded; local/remote hashes matched and upstream `origin/feat/phase-4-public-pages` was verified. A documentation-only synchronization commit follows; use `git log -1` for the current documentation-inclusive HEAD.
-- Phase 4 review: [PR #3](https://github.com/db2910/Amajo/pull/3), open against `main`, not merged. PR head and final local/remote synchronization are rechecked after the documentation commit. No force-push, history rewrite or automatic merge was used.
+- Phase 4 review: [PR #3](https://github.com/db2910/Amajo/pull/3) was merged at the user's request on 2026-12-02 as merge commit `61ba18e` on `main` (tree identical to the verified branch tip `2917e16`); GitHub reports the PR merged. No force-push or history rewrite was used.
 - Phase 4 staged review: 38 intended files; zero credential-pattern matches or sensitive paths; staged whitespace check passed. Original Stitch references, approved assets, package manifest/lockfile and placeholder-only `.env.example` are unchanged. Secret/build/report/temp ignore rules verified. Documentation-only follow-up receives the same staged review.
 - Phase 3 pre-commit review: 42 intended files; zero credential-pattern matches and zero sensitive paths. Original Stitch references and package manifests/lockfile are unchanged. Dependencies, environment secrets, build output, temporary files and test reports remain ignored; `.env.example` remains tracked with placeholders only.
 - Standing workflow: after each verified phase, review staged content for secrets, update both progress documents, commit, push and verify. Use feature branches/reviewed PRs for substantial changes; never force-push, overwrite remote history or automatically merge a phase PR.
@@ -146,6 +164,8 @@ All exact versions are in `package.json` and `package-lock.json`.
 | CVA / clsx / tailwind-merge / tw-animate-css | 0.7.1 / 2.1.1 / 3.7.0 / 1.4.0 |
 | Vitest / Playwright / axe Playwright | 5.1.0 / 1.64.1 / 4.14.0 |
 | Node / React / React DOM type definitions | 24.19.2 / 19.3.0 / 19.3.0 |
+| Supabase JS / Supabase SSR / sharp (Phase 5) | 2.119.0 / 0.12.7 / 0.35.5 |
+| Supabase CLI (development only, Phase 5) | 3.2.0 |
 
 ## Files created and modules modified
 
@@ -200,13 +220,13 @@ Not performed: Firefox/Safari, screen-reader testing, full browser zoom, induced
 
 - Development tooling: Next's ESLint dependency chain includes the minimatch glob-amplification advisory [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249). npm reports 16 moderate findings through that chain. ESLint 9.39.5 also emits an upstream deprecation notice. ESLint 10 was tested for installation compatibility and reverted because the selected Next configuration's React/import/accessibility plugins do not accept it. Avoid forced audit downgrades or incompatible minimatch major overrides. Reassess compatible upstream releases before production readiness. This does not affect the zero-finding production dependency audit or passing Phase 1 acceptance checks.
 - Framework-generated instructions and temporary browser color-environment warnings are not application failures. No unresolved application defect was observed in the checked Phase 1 flows.
-- Supabase/auth needed in Phase 5, protected staff dashboard in Phase 6, email provider in Phase 8, hosting/domain/operations in Phase 10.
+- Supabase database, published reads and durable intake are in place (Phase 5). Protected staff dashboard and sign-in in Phase 6, email provider in Phase 8, hosting/domain/operations and a separate production Supabase project in Phase 10.
+- Rate limiting keys on the first `X-Forwarded-For` address; the hosting proxy must set it (confirm in Phase 10). Adaptive anti-bot verification is not configured. Inquiry consent references the draft privacy notice version `privacy-draft-2026-12-02`; an approved policy version is needed before launch.
 - Business contacts, prices, claims, image rights, policy wording, testimonials and conditional journal scope still require validation before publication. Do not promote reference content as verified data.
 
 ## Exact next steps
 
-1. Review and accept [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3) against main; do not automatically merge it. Commit/push/PR synchronization is recorded in the GitHub section above.
-2. Run `.\dev.cmd` on this feature branch and review `/services`, service details, `/about`, `/contact`, `/request-a-quote`, draft policies and confirmation guard. Existing catalog/homepage remain available.
-3. Review and accept the Phase 4 PR before starting Phase 5. Obtain an isolated Supabase development project and approved configuration for the next phase; no credentials belong in tracked files or documentation.
-4. Phase 5 connects published reads and durable inquiry intake/receipt state. Keep protected dashboards, CMS and notification delivery in their scheduled phases.
-5. Continue review, secret scan, documentation, commit, push and synchronization checks at every completed phase.
+1. Review the Phase 5 pull request from `feat/phase-5-supabase-backend` against `main`; do not merge automatically.
+2. Run `.\dev.cmd` and try the site: pages now come from Supabase, and the contact and quote forms really store inquiries (view them in the Supabase dashboard → Table Editor → `quote_requests` / `contact_messages`).
+3. After acceptance, Phase 6: staff sign-in, protected admin routes and dashboard; complete the open Phase 5 verifications (publishing action, invitation and provisioning flows).
+4. Continue review, secret scan, documentation, commit, push and synchronization checks at every completed phase.

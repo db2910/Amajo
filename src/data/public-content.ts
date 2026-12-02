@@ -470,7 +470,7 @@ export const policies: BusinessPolicy[] = [
         key: "current",
         title: "What happens in this version",
         paragraphs: [
-          "The planning and contact forms keep entered details in the current page’s memory while you use them. Sending is disabled. These interfaces do not save an inquiry or deliver a message. Reloading or leaving the page clears the form; ordinary browser autofill is controlled by your browser.",
+          "When you send the planning or contact form, the details you entered are stored in AMAJO’s private inquiry records so the team can reply. They are not published, and only authorized staff can access them. Before you send, the form keeps entries in the current page only; reloading or leaving the page clears them.",
         ],
       },
       {

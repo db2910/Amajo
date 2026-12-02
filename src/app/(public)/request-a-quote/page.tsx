@@ -10,7 +10,7 @@ import { todayISO } from "@/features/inquiries/schemas";
 export const metadata: Metadata = {
   title: "Plan a journey that feels like you",
   description:
-    "Explore destinations, travel preferences and a tailored quote planning interface. Sending is not available yet.",
+    "Plan a tailored journey through Rwanda, Uganda and Kenya: choose destinations, experiences and travel preferences, then send your request.",
   robots: { index: false, follow: false },
 };
 export default async function Page({

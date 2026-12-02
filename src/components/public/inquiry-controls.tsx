@@ -1,7 +1,7 @@
 "use client";
-import type { ReactNode, ComponentProps } from "react";
+import type { ReactNode, ComponentProps, RefObject } from "react";
 import { useSyncExternalStore } from "react";
-import { Info } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Field } from "@/components/ui/field";
 
 const subscribe = () => () => {};
@@ -52,18 +52,39 @@ export function InquirySelect(props: ComponentProps<"select">) {
 }
 export const checkboxClass =
   "size-5 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+
+/** Explains what happens to entered details. Makes no delivery-time or email promise. */
 export function DeliveryNotice() {
   return (
     <div className="flex items-start gap-3 rounded-lg border border-sage/25 bg-sage/5 p-5 text-sm">
-      <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sage" />
+      <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sage" />
       <div>
-        <p className="font-semibold">Planning preview · Sending unavailable</p>
+        <p className="font-semibold">Your details stay private</p>
         <p className="mt-1 text-muted-foreground">
-          No inquiry has been submitted. Sending is not available yet. Your
-          details stay in this page while you explore; leaving or reloading
-          clears them.
+          When you send this form, your details are stored securely for the
+          AMAJO team to reply. Please leave out passport, payment and medical
+          details.
         </p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Anti-spam field that people never see. Off-screen rather than display:none so simple
+ * bots still fill it; hidden from assistive technology and skipped by keyboard focus.
+ */
+export function HoneypotField({
+  id,
+  inputRef,
+}: {
+  id: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+}) {
+  return (
+    <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+      <label htmlFor={id}>Leave this field empty</label>
+      <input ref={inputRef} id={id} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
     </div>
   );
 }

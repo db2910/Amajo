@@ -42,6 +42,17 @@ export const publicEnvSchema = z
 
 export const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: optionalText,
+  // Signs inquiry receipts and keys rate-limit fingerprints. Server-only, ≥32 characters.
+  INTAKE_SECRET: z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.string().min(32, "Use at least 32 random characters").optional(),
+  ),
+  // Explicit opt-in for serving development fixtures from a production build.
+  AMAJO_ALLOW_FIXTURE_CONTENT: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.enum(["true", "false"]).optional(),
+  ),
 });
 
 export function parseEnv<T>(

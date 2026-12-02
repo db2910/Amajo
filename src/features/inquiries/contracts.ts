@@ -24,12 +24,22 @@ export type QuoteContext = {
 };
 export type SubmissionFailure = {
   success: false;
-  status: "invalid" | "unavailable";
+  status: "invalid" | "unavailable" | "rate_limited" | "conflict" | "error";
   fieldErrors: Record<string, string[]>;
   formError: string;
 };
-// Phase 5 may return this only AFTER the durable intake transaction commits.
-// Resolve it from protected server session state, never a URL/client assertion.
+/** Returned only AFTER the durable intake transaction has committed. */
+export type SubmissionSuccess = {
+  success: true;
+  status: "accepted" | "replayed";
+  reference: string;
+  acceptedAt: string;
+};
+export type SubmissionResult = SubmissionSuccess | SubmissionFailure;
+/** Per-form-session values sent alongside the validated input. */
+export type SubmissionMeta = { idempotencyKey: string; website?: string };
+// Resolved from a signed, httpOnly server cookie set after a committed submission;
+// never from a URL or client assertion.
 export type ConfirmedInquiry = { reference: string; acceptedAt: string };
 
 export function tourPrefill(tour: QuoteTourOption): Partial<QuoteInput> {

@@ -27,8 +27,10 @@ export type TourSummary = {
   imageAlt: string;
   startingPrice?: { amountMinor: number; currency: "USD" };
   coverMedia?: Media;
-  contentSource: "development-fixture";
+  contentSource: ContentSource;
 };
+/** Development fixtures are sample content; only business-verified content may launch. */
+export type ContentSource = "development-fixture" | "business-verified";
 
 export type Testimonial = {
   id: string;

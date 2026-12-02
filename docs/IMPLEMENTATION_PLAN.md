@@ -8,7 +8,7 @@ Build a secure, responsive East African tours website and administrative CMS for
 
 This document is the implementation roadmap. Read it with `PROJECT_STATUS.md` before every resumed session. Preserve the original Stitch exports. Review the relevant screenshot and HTML before each visual implementation. Execute phases in order, verify behavior, then update both documents. A rendered screen is not a completed feature. Check a task only when its acceptance criteria are met; describe partial work separately.
 
-Checklist convention: `- [ ]` means not started or incomplete; `- [x]` means verified completed. Phases 1–3 are merged into `main`. Phase 3 [PR #2](https://github.com/db2910/Amajo/pull/2) merge was verified on 2026-11-05 at `542bb2f`; local main fast-forwarded safely before creating `feat/phase-4-public-pages`. Phase 4 implementation and acceptance checks are complete, awaiting feature-branch PR review. Phase 5 has not started.
+Checklist convention: `- [ ]` means not started or incomplete; `- [x]` means verified completed. Phases 1–3 are merged into `main`. Phase 3 [PR #2](https://github.com/db2910/Amajo/pull/2) merge was verified on 2026-11-05 at `542bb2f`; local main fast-forwarded safely before creating `feat/phase-4-public-pages`. Phase 4 was merged on 2026-12-02 (PR #3, `61ba18e`). Phase 5 is implemented and verified on its feature branch, awaiting PR review; Phase 6 has not started.
 
 Launch scope: three countries, tours and experiences, attractions, services, company information, quote/contact intake, and a complete CMS and inquiry workflow. No customer accounts, checkout, payments, live booking inventory, permit procurement, aviation integrations, satellite tracking, currency conversion, or newsletter delivery in the baseline. These appear in reference artwork but are separate products. Journal/blog routes are conditional on business scope confirmation; their schema and implementation slot are reserved below. Greeting animation does not imply a translated website.
 
@@ -316,18 +316,20 @@ Verified 2026-11-05: strict typecheck, zero-warning ESLint, 67 unit tests and fi
 
 Dependencies: P4; Supabase development project access and approved environment values. Schema contracts are already defined above.
 
-- [ ] Configure isolated Supabase environments and server/browser client boundaries.
-- [ ] Create migrations, constraints, indexes, RLS and grants; generate types and dev seed.
-- [ ] Configure staging/public media storage and validation.
-- [ ] Implement typed published-read repositories and replace production fixture reads.
-- [ ] Implement transactional publication, validated Server Actions and cache invalidation.
-- [ ] Connect quote/contact durable intake, idempotency, anti-spam and outbox infrastructure.
-- [ ] After quote and contact intake pass end-to-end checks, update availability copy on both forms, the confirmation screen and all planner calls to action. Verify the displayed status and receipt behavior against the connected service.
-- [ ] Implement invitation-only staff authentication and server authorization.
-- [ ] Test clean migration/reset, real form storage, failure recovery, published-only reads and role isolation.
-- [ ] Recheck P2–P4 against live data; run typecheck/lint/build/integration checks.
+- [x] Configure isolated Supabase environments and server/browser client boundaries.
+- [x] Create migrations, constraints, indexes, RLS and grants; generate types and dev seed.
+- [x] Configure staging/public media storage and validation.
+- [x] Implement typed published-read repositories and replace production fixture reads.
+- [ ] Implement transactional publication, validated Server Actions and cache invalidation. *Publication functions verified; the publishing Server Action and its `revalidatePath` are type-checked only and are exercised end-to-end once Phase 6 provides staff sign-in.*
+- [x] Connect quote/contact durable intake, idempotency, anti-spam and outbox infrastructure.
+- [x] After quote and contact intake pass end-to-end checks, update availability copy on both forms, the confirmation screen and all planner calls to action. Verify the displayed status and receipt behavior against the connected service.
+- [ ] Implement invitation-only staff authentication and server authorization. *Server authorization verified at the database (RLS, role functions, deactivation); `requireStaff`, the invitation action and the provisioning script are implemented but not yet exercised (they send real invitation emails); verify with Phase 6 sign-in.*
+- [x] Test clean migration/reset, real form storage, failure recovery, published-only reads and role isolation.
+- [x] Recheck P2–P4 against live data; run typecheck/lint/build/integration checks.
 
 Files/modules: migrations, seed, generated types, Supabase clients, repositories/actions/auth. Deliverable: real persistent backend and connected public website. Acceptance: no mock submission success or production fixture reads; drafts/PII inaccessible anonymously; migrations reproducible; forms survive notification outages. Next: admin foundation.
+
+Verified 2026-12-02 on `feat/phase-5-supabase-backend` against the isolated development project: eight migrations applied from an empty database, plus the generated development seed (published through the same validated function as the CMS). `supabase db lint` reports only an intentional unused parameter. Strict typecheck, zero-warning ESLint, 90 unit tests, 37 integration tests (RLS/grants, publication isolation, intake, idempotency, rate limits, role isolation, deactivation, storage access) and the production build passed; all 60 Edge browser tests passed on database content, including real quote/contact submission, failure recovery and the refresh-safe receipt. Production dependency audit: zero vulnerabilities. Details and limitations: `PHASE_5_BACKEND_PLAN.md` §8 and `PROJECT_STATUS.md`.
 
 ### Phase 6 — Admin Dashboard Foundation
 
@@ -418,22 +420,24 @@ Deliverable: deployed, monitored site and handed-over CMS. Acceptance: productio
 
 ## 16. Current progress, known issues and next work
 
-Current phase: Phase 4 supporting pages and inquiry interfaces complete and verified on `feat/phase-4-public-pages`, based on the Phase 3 PR #2 merge `542bb2f`; awaiting feature-branch PR review. Services, About, Contact, three-step Quote and draft policies use typed content boundaries. Forms validate locally and cannot send or create receipts. Live data, submitted inquiries and staff management remain later dependencies; Phase 5 has not started.
+Current phase: Phase 5 database and backend implemented and verified on `feat/phase-5-supabase-backend` (from the Phase 4 merge `61ba18e`), awaiting PR review. Public pages read published Supabase snapshots; quote and contact forms store inquiries transactionally and confirm only committed submissions. Two Phase 5 items await end-to-end exercise with Phase 6 sign-in (publishing Server Action/cache invalidation; invitation and provisioning flows). Phase 6 has not started.
 
-Known issues: the production dependency audit flagged Next.js 16.4.4 on 2026-12-02. After upgrading to 16.4.6, `npm.cmd audit --omit=dev` reported zero vulnerabilities. The full audit still reports eight findings in development dependencies, including one critical `cross-spawn` finding and seven moderate findings. Review compatible development dependency fixes separately. ESLint 9.39.5 remains pinned because the selected React, import and accessibility plugins reject ESLint 10. Backend and authentication remain scheduled for Phase 5. Original reference defects and unverified business content still need resolution in their corresponding phases.
+Known issues: the full audit still reports eight development-only findings (one critical `cross-spawn`, seven moderate in the ESLint/minimatch chain); the production audit is clear. ESLint 9.39.5 remains pinned because the selected React, import and accessibility plugins reject ESLint 10. Rate limiting keys on the first `X-Forwarded-For` address, which must be set by the hosting proxy (confirm in Phase 10); adaptive anti-bot verification (e.g. Turnstile) and email delivery are not configured. The seeded content is development data. Original reference defects and unverified business content still need resolution in their corresponding phases.
 
 Dependencies/blockers:
 
 1. No remaining Phase 1 environment blocker. Existing IDE processes can retain the old PATH: run `.\dev.cmd` from the project root to use the provisioned runtime immediately, fully restart VS Code, or use the session PATH initialization command in `README.md`.
-2. Supabase project access is needed before P5 integration; it does not block fixture-based P2–P4 interfaces.
+2. Supabase development project `amajo tours` is configured and linked; migrations are applied with `npx supabase db push --remote`. A separate production project is a Phase 10 dependency.
 3. Business-approved contacts/content, image rights and conditional journal scope are needed before content publication.
 4. Email provider/domain verification is needed for P8 delivery; hosting/domain/secrets and operational owner are needed for P10.
 
-Exact next task: review and accept [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3), open against main after verified commit/push `409d64d`. Do not automatically merge or start Phase 5 before Phase 4 review and acceptance. Obtain an isolated Supabase development project/configuration for the next phase. Keep durable submissions and protected dashboards in their scheduled phases.
+Exact next task: review and accept the Phase 5 pull request from `feat/phase-5-supabase-backend`. Do not automatically merge or start Phase 6 before acceptance. Phase 6 then adds staff sign-in and protected routes, and completes the two open Phase 5 verifications above.
 
-GitHub gates satisfied: Phase 1 was pushed before Phase 2; Phase 2 PR #1 merge was confirmed before Phase 3. Phase 3 PR #2 merge was confirmed on 2026-11-05 at `542bb2f`; local main fast-forwarded before creating the Phase 4 feature branch. Synchronization results are recorded in PROJECT_STATUS.md.
+GitHub gates satisfied: Phase 1 was pushed before Phase 2; Phase 2 PR #1 merge was confirmed before Phase 3. Phase 3 PR #2 merge was confirmed on 2026-11-05 at `542bb2f`. Phase 4 PR #3 was merged on 2026-12-02 at `61ba18e` (confirmed through the GitHub API) before the Phase 5 branch was created. Synchronization results are recorded in PROJECT_STATUS.md.
 
 ## 17. Progress report format and history
+
+2026-12-02 — **Phase Completed (pending PR review):** Phase 5 — Database and Backend. **Implemented:** versioned migrations for normalised content, media, staff roles, inquiries, outbox, idempotency/rate records, immutable revisions and audit history; validated publication into anonymous-readable snapshots; RLS and explicit grants; storage buckets; deterministic development seed; published-read repositories with a production fixture guard; transactional quote/contact intake with honeypot, HMAC fingerprints, idempotency and signed receipts; staff authorization helpers, invitation/role actions and administrator provisioning; media validation and storage service. **Verification:** typecheck, lint, 90 unit, 37 integration, build and 60 browser tests passed; database lint clean apart from one intentional note; production audit clear. Integration testing exposed two defects that were fixed with new migrations: missing API-role grants (this project does not auto-grant new tables) and append-only history blocking deletion of a staff account. **Outstanding Issues:** publishing action/cache invalidation and invitation flows await Phase 6 sign-in; anti-bot provider, email delivery and production project remain scheduled. **Next Step:** Phase 5 PR review.
 
 2026-12-02 — Large-screen layout review: on 2560px monitors the fixed 1360px container used only half the screen. Added root font-size scaling above 1920px and converted fixed-pixel layout values (container, hero heights, sidebars, menu/drawer widths, logo, small labels) to rem; wide-screen image `sizes` now request larger files. Up to 1920px the layout is unchanged. Lint, typecheck, 67 unit tests, production build and all 60 Edge browser tests passed, including new 1440/1920/2560/3440px scaling checks. Stays on Phase 4 PR #3; Phase 5 remains unstarted.
 

@@ -1,4 +1,5 @@
 import type {
+  ContentSource,
   CountrySlug,
   ExperienceSlug,
   FAQ,
@@ -25,8 +26,9 @@ export type Service = {
   benefits: { title: string; description: string }[];
   process: { title: string; description: string }[];
   faqs: FAQ[];
-  contentSource: "development-fixture";
+  contentSource: ContentSource;
 };
+export type PlanningStep = { title: string; description: string };
 export type TeamMember = {
   id: string;
   name: string;
@@ -54,7 +56,7 @@ export type BusinessPolicy = {
   slug: "privacy" | "terms" | "permit-policy";
   title: string;
   description: string;
-  status: "draft";
+  status: "draft" | "approved";
   sections: ContentSection[];
   reviewTopics: string[];
 };

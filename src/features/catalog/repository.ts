@@ -6,53 +6,53 @@ import {
   catalogTours,
   attractionKey,
 } from "@/data/catalog";
-import { searchTours } from "./query";
-import type { TourSearch } from "./search";
-import type { Attraction, Destination, Experience, Tour } from "./types";
+import { contentMode } from "@/features/published/mode";
+import { readPublishedList, schemas } from "@/features/published/reader";
+import {
+  createCatalogRepository,
+  type CatalogRepository,
+  type CatalogSource,
+} from "./catalog-core";
+import type { Attraction } from "./types";
 
-// Components consume this boundary; Phase 5 replaces the implementation with published reads.
-export interface CatalogRepository {
-  destinations(): Promise<Destination[]>;
-  destination(slug: string): Promise<Destination | undefined>;
-  attractions(country: string): Promise<Attraction[]>;
-  attraction(country: string, slug: string): Promise<Attraction | undefined>;
-  experiences(): Promise<Experience[]>;
-  search(filters: TourSearch): Promise<ReturnType<typeof searchTours>>;
-  tour(slug: string): Promise<Tour | undefined>;
-  toursForCountry(country: string): Promise<Tour[]>;
-  toursForAttraction(key: string): Promise<Tour[]>;
-  related(tour: Tour): Promise<Tour[]>;
-}
-export const catalog: CatalogRepository = {
+export type { CatalogRepository } from "./catalog-core";
+
+const fixtureSource: CatalogSource = {
   destinations: async () => catalogDestinations,
-  destination: async (slug) => catalogDestinations.find((d) => d.slug === slug),
-  attractions: async (country) =>
-    catalogAttractions.filter((a) => a.country === country),
-  attraction: async (country, slug) =>
-    catalogAttractions.find((a) => a.country === country && a.slug === slug),
+  attractions: async () => catalogAttractions,
   experiences: async () => catalogExperiences,
-  search: async (filters) => searchTours(catalogTours, filters),
-  tour: async (slug) => catalogTours.find((t) => t.slug === slug),
-  toursForCountry: async (country) =>
-    catalogTours.filter((t) => t.countries.some((c) => c === country)),
-  toursForAttraction: async (key) =>
-    catalogTours.filter((t) => t.attractionKeys.includes(key)),
-  related: async (tour) =>
-    catalogTours
-      .filter(
-        (t) =>
-          t.slug !== tour.slug &&
-          (t.countries.some((c) => tour.countries.includes(c)) ||
-            t.experiences.some((e) => tour.experiences.includes(e))),
-      )
-      .sort((a, b) => {
-        const score = (t: Tour) =>
-          t.countries.filter((c) => tour.countries.includes(c)).length * 2 +
-          t.experiences.filter((e) => tour.experiences.includes(e)).length;
-        return score(b) - score(a) || a.slug.localeCompare(b.slug);
-      })
-      .slice(0, 3),
+  tours: async () => catalogTours,
 };
+
+const publishedSource: CatalogSource = {
+  destinations: () => readPublishedList("destination", schemas.destination),
+  attractions: () => readPublishedList("attraction", schemas.attraction),
+  experiences: () => readPublishedList("experience", schemas.experience),
+  tours: () => readPublishedList("tour", schemas.tour),
+};
+
+const repositories = {
+  fixtures: createCatalogRepository(fixtureSource),
+  supabase: createCatalogRepository(publishedSource),
+};
+
+// Components consume this boundary. The source is chosen per call, so configuration
+// errors surface at request/build time rather than at import.
+const current = () => repositories[contentMode()];
+export const catalog: CatalogRepository = {
+  destinations: () => current().destinations(),
+  destination: (slug) => current().destination(slug),
+  attractions: (country) => current().attractions(country),
+  attraction: (country, slug) => current().attraction(country, slug),
+  experiences: () => current().experiences(),
+  search: (filters) => current().search(filters),
+  tour: (slug) => current().tour(slug),
+  tours: () => current().tours(),
+  toursForCountry: (country) => current().toursForCountry(country),
+  toursForAttraction: (key) => current().toursForAttraction(key),
+  related: (tour) => current().related(tour),
+};
+
 export function attractionHref(a: Pick<Attraction, "country" | "slug">) {
   return `/destinations/${attractionKey(a).replace("/", "/attractions/")}`;
 }

@@ -1,18 +1,24 @@
 "use server";
-import { catalog } from "@/features/catalog/repository";
-import { publicContent } from "@/features/content/repository";
-import {
-  validateContactSubmission,
-  validateQuoteSubmission,
-} from "./submission";
+import type { SubmissionResult } from "./contracts";
+import { processSubmission } from "./submission";
+import { intakeDeps } from "./intake-store";
+import { rememberReceipt } from "./confirmation";
 
-// Reserved server-side boundaries. The UI does not transmit PII while delivery is disabled.
-export async function submitQuote(input: unknown) {
-  return validateQuoteSubmission(input, {
-    tour: catalog.tour,
-    service: publicContent.service,
-  });
+// Server Actions: Next.js rejects cross-origin calls (Origin vs Host). Every argument is
+// treated as untrusted and revalidated before the transactional intake function runs.
+export async function submitQuote(
+  input: unknown,
+  meta: unknown,
+): Promise<SubmissionResult> {
+  const result = await processSubmission("quote", input, meta, await intakeDeps());
+  if (result.success)
+    await rememberReceipt({ reference: result.reference, acceptedAt: result.acceptedAt });
+  return result;
 }
-export async function submitContact(input: unknown) {
-  return validateContactSubmission(input);
+
+export async function submitContact(
+  input: unknown,
+  meta: unknown,
+): Promise<SubmissionResult> {
+  return processSubmission("contact", input, meta, await intakeDeps());
 }

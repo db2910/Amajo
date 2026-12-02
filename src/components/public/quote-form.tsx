@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,8 +11,10 @@ import {
   BedDouble,
   Check,
   Compass,
-  LockKeyhole,
+  Send,
 } from "lucide-react";
+import { submitQuote } from "@/features/inquiries/actions";
+import { submissionMessages } from "@/features/inquiries/messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +37,7 @@ import {
 } from "@/features/inquiries/schemas";
 import {
   checkboxClass,
+  HoneypotField,
   InquiryField,
   InquirySelect,
   useInquiryReady,
@@ -102,13 +106,18 @@ export function QuoteForm({
     control,
     trigger,
     setValue,
+    setError,
     handleSubmit,
     setFocus,
     formState: { errors, isSubmitting },
   } = form;
+  const router = useRouter();
   const values = useWatch({ control });
   const [step, setStep] = useState(0);
-  const [checked, setChecked] = useState(false);
+  const [sendError, setSendError] = useState("");
+  // One key per form session: a retry of the same request can never create a duplicate.
+  const idempotencyKey = useRef("");
+  const honeypot = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusStep = useRef(false);
   useEffect(() => {
@@ -128,7 +137,6 @@ export function QuoteForm({
   const go = (value: number) => {
     focusStep.current = true;
     setStep(value);
-    setChecked(false);
   };
   async function next() {
     if (await trigger(stepFields[step], { shouldFocus: true })) go(step + 1);
@@ -143,28 +151,53 @@ export function QuoteForm({
       setValue("travelStyle", tour.travelStyle);
       setValue("recommendRoute", false);
     }
-    setChecked(false);
+  };
+  const showErrors = (keys: string[]) => {
+    const invalidStep = stepFields.findIndex((fields) =>
+      fields.some((key) => keys.includes(key)),
+    );
+    if (invalidStep >= 0 && invalidStep !== step) go(invalidStep);
+    else {
+      const first = stepFields[step].find((key) => keys.includes(key));
+      if (first) setFocus(first);
+    }
   };
   const submit = (event: FormEvent<HTMLFormElement>) =>
     handleSubmit(
-      () => setChecked(true),
-      (allErrors) => {
-        const invalidStep = stepFields.findIndex((fields) =>
-          fields.some((key) => key in allErrors),
-        );
-        if (invalidStep >= 0 && invalidStep !== step) go(invalidStep);
-        else {
-          const first = stepFields[step].find((key) => key in allErrors);
-          if (first) setFocus(first);
+      async (data) => {
+        setSendError("");
+        idempotencyKey.current ||= crypto.randomUUID();
+        const result = await submitQuote(data, {
+          idempotencyKey: idempotencyKey.current,
+          website: honeypot.current?.value ?? "",
+        }).catch(() => null);
+        if (!result) {
+          // Network failure: nothing confirmed. Entries stay; a retry reuses the same key.
+          setSendError(submissionMessages.error);
+          return;
         }
-        setChecked(false);
+        if (result.success) {
+          router.push("/request-a-quote/confirmation");
+          return;
+        }
+        if (result.status === "conflict") idempotencyKey.current = "";
+        const known = Object.keys(result.fieldErrors).filter((key) =>
+          stepFields.flat().includes(key as FieldPath<QuoteInput>),
+        );
+        for (const key of known)
+          setError(key as FieldPath<QuoteInput>, {
+            message: result.fieldErrors[key][0],
+          });
+        setSendError(result.formError);
+        if (known.length) showErrors(known);
       },
+      (allErrors) => showErrors(Object.keys(allErrors)),
     )(event);
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21.25rem] xl:gap-14">
       <form
-        onChange={() => setChecked(false)}
+        onChange={() => setSendError("")}
         noValidate
         aria-label="Plan your journey"
         className="min-w-0 rounded-xl border bg-card p-5 shadow-soft sm:p-8"
@@ -219,7 +252,7 @@ export function QuoteForm({
               ? "Choose your starting inspiration."
               : step === 1
                 ? "Preferences guide the proposal; they do not reserve anything."
-                : "Check your details locally. Sending is not available yet."}
+                : "Review your details, then send your request."}
           </p>
           <ErrorSummary errors={summary} />
           <div className="mt-6 space-y-6">
@@ -618,8 +651,8 @@ export function QuoteForm({
                       }
                     />
                     <span>
-                      I consent to AMAJO using my details to respond to my
-                      inquiry when delivery is available. Read the{" "}
+                      I consent to AMAJO storing my details to respond to my
+                      inquiry. Read the{" "}
                       <Link href="/privacy" className="text-primary underline">
                         draft privacy notice
                       </Link>
@@ -659,40 +692,21 @@ export function QuoteForm({
                 <ArrowRight aria-hidden="true" />
               </Button>
             ) : (
-              <Button type="submit" variant="outline" disabled={isSubmitting}>
-                {isSubmitting ? "Checking…" : "Check my details"}
-                <Check aria-hidden="true" />
+              <Button type="submit" disabled={isSubmitting}>
+                <Send aria-hidden="true" />
+                {isSubmitting ? "Sending…" : "Send quote request"}
               </Button>
             )}
           </div>
-          {step === 2 && (
-            <div className="mt-6 space-y-3">
-              <Button
-                type="button"
-                className="w-full"
-                disabled
-                aria-describedby="quote-send-state"
-              >
-                <LockKeyhole aria-hidden="true" />
-                Send quote request
-              </Button>
-              <p
-                id="quote-send-state"
-                className="text-sm text-muted-foreground"
-              >
-                Sending is unavailable until the inquiry service is connected.
-              </p>
-              <p role="status" className="text-sm font-medium text-sage">
-                {checked &&
-                  "Your details pass the form checks. Nothing has been sent or saved."}
-              </p>
-            </div>
-          )}
+          {step === 2 && <HoneypotField inputRef={honeypot} id="quote-website" />}
+          <p
+            role="alert"
+            className="mt-4 text-sm font-medium text-destructive empty:hidden"
+          >
+            {sendError}
+          </p>
           <div hidden={ready}>
-            <p>
-              Enable JavaScript to explore the three planning steps. Sending is
-              unavailable.
-            </p>
+            <p>Enable JavaScript to plan and send your request.</p>
           </div>
         </fieldset>
       </form>
