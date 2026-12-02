@@ -1,6 +1,6 @@
 # AMAJO project status
 
-Updated: 2026-11-05 (Africa/Johannesburg).
+Updated: 2026-12-02 (Africa/Johannesburg).
 
 ## Current phase
 
@@ -20,6 +20,12 @@ Updated: 2026-11-05 (Africa/Johannesburg).
 - Phase 4 staged review: 38 intended files; zero credential-pattern matches or sensitive paths; staged whitespace check passed. Original Stitch references, approved assets, package manifest/lockfile and placeholder-only `.env.example` are unchanged. Secret/build/report/temp ignore rules verified. Documentation-only follow-up receives the same staged review.
 - Phase 3 pre-commit review: 42 intended files; zero credential-pattern matches and zero sensitive paths. Original Stitch references and package manifests/lockfile are unchanged. Dependencies, environment secrets, build output, temporary files and test reports remain ignored; `.env.example` remains tracked with placeholders only.
 - Standing workflow: after each verified phase, review staged content for secrets, update both progress documents, commit, push and verify. Use feature branches/reviewed PRs for substantial changes; never force-push, overwrite remote history or automatically merge a phase PR.
+
+## Phase 4 Services review — 2026-12-02
+
+- Reorganized `/services` around custom itinerary planning, four experiences, three travel styles and two practical arrangements. Each card has one short summary and one detail link. The overview includes the multi-day accommodation policy, a shorter planning process and a clear link to the journey planner with its sending status.
+- Production build (including TypeScript), ESLint and all 67 unit tests passed. The initial public-page browser run passed 14 of 15 checks. The 360px accessibility scan caught the quote form while it was becoming interactive. Updated the scan to wait until the relevant form is ready and reran the 360px and 1440px checks successfully.
+- Direct Edge checks at 360, 768, 1024, 1440 and 1920px confirmed section order, ten distinct service links, the browse anchor and no horizontal overflow. Verified the planner link and reviewed the mobile and desktop screenshots. The changes are part of [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3).
 
 ## Phase 4 implementation — 2026-11-05
 

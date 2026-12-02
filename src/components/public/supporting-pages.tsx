@@ -50,95 +50,44 @@ export function PlanningProcess({
   return (
     <Section className="bg-sand/40">
       <Container>
-        <SectionHeading
-          eyebrow="Thoughtfully, from the start"
-          title="From a little inspiration to a considered journey."
-        />
-        <ol className="mt-10 grid gap-6 md:grid-cols-3">
-          {process.map((item, i) => (
-            <li
-              key={item.title}
-              className="rounded-lg border bg-background p-7"
-            >
-              <span
-                className="font-display text-4xl text-primary"
-                aria-hidden="true"
-              >
-                0{i + 1}
-              </span>
-              <h3 className="mt-6 text-2xl">{item.title}</h3>
-              <p className="mt-4 text-sm text-muted-foreground">
+        <SectionHeading title="How planning works" />
+        <ol className="mt-7 grid list-decimal gap-y-6 pl-7 marker:font-semibold marker:text-primary md:grid-cols-3 md:gap-x-12">
+          {process.map((item) => (
+            <li key={item.title} className="pl-2">
+              <h3 className="text-2xl">{item.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
                 {item.description}
               </p>
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-muted-foreground">
-          Our proposed planning approach. Online sending will be connected in
-          the next development phase.
-        </p>
       </Container>
     </Section>
   );
 }
-function ServiceCard({
-  service,
-  featured = false,
-}: {
-  service: Service;
-  featured?: boolean;
-}) {
+function ServiceCard({ service }: { service: Service }) {
   return (
-    <article
-      className={`group overflow-hidden rounded-xl border bg-card shadow-soft ${featured ? "grid md:grid-cols-2" : "flex flex-col"}`}
-    >
-      <div
-        className={`relative ${featured ? "min-h-72 md:min-h-96" : "aspect-[16/10]"}`}
-      >
+    <article className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] overflow-hidden rounded-lg border bg-card sm:flex sm:flex-col">
+      <div className="relative bg-sand sm:h-36">
         <Image
           src={service.image.src}
           alt={service.image.alt}
           fill
-          sizes={
-            featured
-              ? "(max-width: 767px) 100vw, 50vw"
-              : "(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"
-          }
-          className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+          sizes="(max-width: 639px) 80px, (max-width: 1023px) 50vw, 640px"
+          className="object-cover"
         />
-        <span className="absolute bottom-4 left-4 rounded-full bg-background px-3 py-1 text-xs font-medium">
-          Tailored service
-        </span>
       </div>
-      <div
-        className={`flex flex-1 flex-col ${featured ? "p-7 md:p-10" : "p-6"}`}
-      >
-        <p className="eyebrow text-primary">{service.countries.join(" · ")}</p>
-        <h3
-          className={`mt-4 ${featured ? "text-3xl md:text-4xl" : "text-2xl"}`}
-        >
+      <div className="p-4 sm:p-5">
+        <h3 className="text-xl leading-snug md:text-2xl">
           <Link
             href={`/services/${service.slug}`}
-            className="hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-2 text-primary underline-offset-4 hover:underline"
           >
             {service.name}
+            <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
           </Link>
         </h3>
-        <p className="mt-5 flex-1 text-muted-foreground">
-          {service.introduction}
-        </p>
-        {featured && (
-          <p className="mt-4 text-sm text-muted-foreground">
-            {service.overview}
-          </p>
-        )}
-        <Link
-          href={`/services/${service.slug}`}
-          className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
-        >
-          Explore this service<span className="sr-only">: {service.name}</span>
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Link>
+        <p className="mt-1 text-sm text-muted-foreground">{service.summary}</p>
         {service.image.license && (
           <p className="mt-3 text-xs text-muted-foreground">
             <MediaCredit media={service.image} />
@@ -150,37 +99,51 @@ function ServiceCard({
 }
 export async function ServicesPage() {
   const services = await publicContent.services();
+  const itinerary = services.find(
+    (service) => service.category === "itinerary-planning",
+  );
+  const experiences = services.filter(
+    (service) => service.category === "experiences",
+  );
+  const travelStyles = services.filter(
+    (service) => service.category === "travel-styles",
+  );
+  const arrangements = services.filter(
+    (service) => service.category === "journey-details",
+  );
+
   return (
     <>
-      <Section className="bg-sand/30 lg:pt-6">
+      <Section className="bg-sand/30 pt-4 pb-10 md:pt-6 md:pb-14">
         <Container>
           <Breadcrumbs items={[{ name: "Services" }]} />
-          <div className="grid items-center gap-10 pt-5 lg:grid-cols-[1.1fr_1fr]">
+          <div className="grid items-center gap-7 pt-3 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
             <div>
-              <p className="eyebrow text-primary">
-                A journey, beautifully considered
-              </p>
-              <h1 className="display-title mt-5">
-                Follow your curiosity.
-                <br />
-                <span className="italic text-primary">
-                  We’ll shape the details.
-                </span>
-              </h1>
-              <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-                From a first forest encounter to the quiet comfort of your
-                overnight stay. Explore the experiences and practical details
-                that bring an East African journey together.
-              </p>
-              <Button asChild className="mt-8">
-                <Link href="#services">
-                  Discover our services
-                  <ArrowRight aria-hidden="true" />
+              <h1 className="display-title">Custom travel in East Africa</h1>
+              {itinerary && (
+                <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+                  {itinerary.summary}
+                </p>
+              )}
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                {itinerary && (
+                  <Button asChild>
+                    <Link href={`/services/${itinerary.slug}`}>
+                      {itinerary.name}
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                )}
+                <Link
+                  href="#services"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+                >
+                  Browse services
                 </Link>
-              </Button>
+              </div>
             </div>
-            <figure className="relative">
-              <div className="relative aspect-[5/4] overflow-hidden rounded-t-[120px] rounded-b-xl sm:rounded-t-[180px]">
+            <figure>
+              <div className="relative aspect-[16/9] overflow-hidden rounded-t-[4rem] rounded-b-xl sm:rounded-t-[7rem]">
                 <Image
                   src={media.mara.src}
                   alt={media.mara.alt}
@@ -198,52 +161,59 @@ export async function ServicesPage() {
         </Container>
       </Section>
       <ContentNotice />
-      <Section id="services" className="scroll-mt-24">
+      <Section id="services" className="scroll-mt-24 py-12 md:py-16">
         <Container>
-          <SectionHeading
-            eyebrow="Out there, waiting for you"
-            title="The experiences that make it yours."
-          >
-            <p>
-              A service is a way to shape your travels. A journey concept brings
-              those interests into a possible route.
-            </p>
-          </SectionHeading>
-          <div className="mt-10 space-y-7">
-            {services.slice(0, 2).map((s) => (
-              <ServiceCard key={s.slug} service={s} featured />
-            ))}
-          </div>
-          <div className="mt-7 grid gap-7 md:grid-cols-2">
-            {services.slice(2, 6).map((s) => (
-              <ServiceCard key={s.slug} service={s} />
+          <SectionHeading title="What would you like to experience?" />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {experiences.map((service) => (
+              <ServiceCard key={service.slug} service={service} />
             ))}
           </div>
         </Container>
       </Section>
-      <Section className="bg-sage/5">
+      <Section className="bg-sage/5 py-12 md:py-16">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
-            <div>
-              <SectionHeading
-                eyebrow="The thoughtful details"
-                title="Everything between the highlights."
-              />
-              <p className="mt-5 text-muted-foreground">
-                A considered arrival. A place to rest. Time to reconnect with
-                your team. Planning is in the details, too.
-              </p>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2">
-              {services.slice(6).map((s) => (
-                <ServiceCard key={s.slug} service={s} />
-              ))}
-            </div>
+          <SectionHeading title="How would you like to travel?" />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {travelStyles.map((service) => (
+              <ServiceCard key={service.slug} service={service} />
+            ))}
+          </div>
+        </Container>
+      </Section>
+      <Section className="py-12 md:py-16">
+        <Container>
+          <SectionHeading title="The practical details">
+            <p>
+              All tours longer than one day include accommodation for scheduled
+              overnight stays. Specific properties and room types are confirmed
+              in your tailored quote.
+            </p>
+          </SectionHeading>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {arrangements.map((service) => (
+              <ServiceCard key={service.slug} service={service} />
+            ))}
           </div>
         </Container>
       </Section>
       <PlanningProcess />
-      <QuoteCTA title="Your next chapter starts with an idea." />
+      <Section className="py-12 md:py-16">
+        <Container>
+          <div className="rounded-xl bg-cocoa p-7 text-background md:p-12">
+            <h2 className="section-title">Start planning your trip</h2>
+            <p className="mt-4 max-w-xl text-background/85">
+              Explore the journey planner to put your destinations, dates and
+              preferences together. Sending a request is currently unavailable.
+            </p>
+            <Button asChild className="mt-6">
+              <Link href="/request-a-quote">
+                Open the journey planner <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </Container>
+      </Section>
     </>
   );
 }

@@ -47,6 +47,12 @@ for (const width of widths)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await noOverflow(page);
       if (width === 360 || width === 1440) {
+        if (path === "/contact" || path === "/request-a-quote") {
+          // Scan the interactive form after its hydration guard releases.
+          await expect(
+            page.locator('main form button[type="submit"]'),
+          ).toBeEnabled();
+        }
         await axe(page);
         await page.evaluate(() => document.fonts.ready);
         await page.locator("main img").evaluateAll(async (images) => {

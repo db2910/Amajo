@@ -13,7 +13,9 @@ export type ContentSection = {
 export type Service = {
   slug: string;
   name: string;
-  category: "experiences" | "journey-details";
+  category:
+    "itinerary-planning" | "experiences" | "travel-styles" | "journey-details";
+  summary: string;
   introduction: string;
   overview: string;
   countries: CountrySlug[];

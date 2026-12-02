@@ -1,6 +1,6 @@
 # AMAJO implementation plan
 
-Last updated: 2026-11-05 (Africa/Johannesburg).
+Last updated: 2026-12-02 (Africa/Johannesburg).
 
 ## 1. Purpose and working rules
 
@@ -309,6 +309,8 @@ Dependencies: P3; quote/contact schemas, approved content structure.
 Files/modules: supporting routes, quote/contact components, validation schemas, policy templates. Deliverable: public page structure and validated form UI. Acceptance: forms preserve input on error, show accurate delivery state, and contain no invented policies/business claims. Production form acceptance is explicitly deferred to P5. Next: backend.
 
 Verified 2026-11-05: strict typecheck, zero-warning ESLint, 67 unit tests and final production build passed. The full Edge/Chromium run passed all 41 existing regression checks and 14 of 15 new checks; corrected the remaining no-JavaScript notice and improved touched-date revalidation, then all 15 Phase 4 checks passed on the final source (1.2m). Coverage includes all roadmap widths, ten service routes/404s, keyboard gallery/focus, form errors/step preservation/date/count/consent/phone rules, every tour prefill and rejected context, unavailable Send/no POST, disabled controls without JavaScript, forged confirmation and draft/noindex policy pages, plus tested axe A/AA scans. Screenshots of public pages and form steps reviewed at 360/1440px. No packages/assets added or original references changed. Contacts, biographies, service publication and policies await business approval; fixtures and disabled delivery remain explicit. See `PHASE_4_PUBLIC_PAGES.md`. Phase 5 requires Phase 4 review and acceptance first.
+
+2026-12-02 Services review: the overview now leads with custom itinerary planning and groups the other nine services into experiences, travel styles and practical arrangements. Short cards link to all ten detail pages. The practical section explains included multi-day accommodation, and the overview closes with three planning steps and a link to the planner. Verified on [Phase 4 PR #3](https://github.com/db2910/Amajo/pull/3) with the checks recorded in `PROJECT_STATUS.md`.
 
 ### Phase 5 — Database and Backend
 

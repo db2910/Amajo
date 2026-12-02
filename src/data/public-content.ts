@@ -14,24 +14,31 @@ import type {
 const allCountries: CountrySlug[] = ["rwanda", "uganda", "kenya"];
 export const planningProcess = [
   {
-    title: "Start with your curiosity",
+    title: "Share your interests",
     description:
-      "Choose the places, experiences and little details that matter to you.",
+      "Tell us where you want to go, what you want to do and who is travelling.",
   },
   {
-    title: "Shape the route",
+    title: "Shape the itinerary",
     description:
-      "Balance travel time, time outdoors and unhurried moments along the way.",
+      "Bring the places, activities and overnight stays together at a pace that suits you.",
   },
   {
-    title: "Agree the details",
+    title: "Review the arrangements",
     description:
-      "Review the proposed itinerary, accommodation, costs and conditions before any arrangements are confirmed.",
+      "Check the proposed route, accommodation and costs before confirming the trip.",
   },
 ];
 type ServiceSeed = Pick<
   Service,
-  "slug" | "name" | "introduction" | "overview" | "image" | "gallery"
+  | "slug"
+  | "name"
+  | "category"
+  | "summary"
+  | "introduction"
+  | "overview"
+  | "image"
+  | "gallery"
 > & {
   countries?: CountrySlug[];
   experiences?: ExperienceSlug[];
@@ -41,6 +48,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "wildlife-safari-planning",
     name: "Wildlife Safari Planning",
+    category: "experiences",
+    summary:
+      "Build your route around national parks, game drives and time to watch wildlife.",
     introduction:
       "Wide horizons. Wildlife on its own terms. A safari with room to linger.",
     overview:
@@ -66,6 +76,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "gorilla-and-primate-trekking",
     name: "Gorilla and Primate Trekking",
+    category: "experiences",
+    summary:
+      "Plan a forest trek to see gorillas or other primates in Rwanda or Uganda.",
     introduction:
       "Forest paths, patient observation and encounters that stay with you.",
     overview:
@@ -92,6 +105,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "cultural-experiences",
     name: "Cultural Experiences",
+    category: "experiences",
+    summary:
+      "Make time for city walks, local food and visits that reflect your interests.",
     introduction:
       "Meet a place through its everyday rhythms, food and stories.",
     overview:
@@ -117,6 +133,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "adventure-and-hiking",
     name: "Adventure and Hiking",
+    category: "experiences",
+    summary:
+      "Choose forest walks and hikes that suit your group’s pace and experience.",
     introduction:
       "For the paths worth taking slowly, and the views worth the climb.",
     overview:
@@ -136,6 +155,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "luxury-travel",
     name: "Luxury Travel",
+    category: "travel-styles",
+    summary:
+      "Tailor your trip around private spaces, comfortable stays and a slower pace.",
     introduction:
       "A little more space. A slower morning. Comfort that belongs to the setting.",
     overview:
@@ -161,6 +183,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "family-and-group-travel",
     name: "Family and Group Travel",
+    category: "travel-styles",
+    summary:
+      "Plan activities, rooms and downtime around the people travelling together.",
     introduction:
       "Different generations. Shared discoveries. Time together, thoughtfully planned.",
     overview:
@@ -183,6 +208,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "corporate-retreats",
     name: "Corporate Retreats",
+    category: "travel-styles",
+    summary:
+      "Plan a team retreat around meeting space, shared activities and time to unwind.",
     introduction:
       "Step away from the everyday. Make room for a different conversation.",
     overview:
@@ -207,6 +235,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "airport-transfers",
     name: "Airport Transfers",
+    category: "journey-details",
+    summary:
+      "Coordinate airport pickups and drop-offs around your flight times and group size.",
     introduction:
       "A considered beginning and a comfortable end to your journey.",
     overview:
@@ -231,6 +262,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "accommodation-arrangements",
     name: "Accommodation Arrangements",
+    category: "journey-details",
+    summary:
+      "Discuss the setting, room types and level of comfort you prefer for your overnight stays.",
     introduction:
       "Somewhere to pause, settle in and feel part of the landscape.",
     overview:
@@ -255,6 +289,9 @@ const seeds: ServiceSeed[] = [
   {
     slug: "custom-itinerary-planning",
     name: "Custom Itinerary Planning",
+    category: "itinerary-planning",
+    summary:
+      "Shape a trip through Rwanda, Uganda or Kenya around what you want to see, how you like to travel and the time you have.",
     introduction:
       "Begin with a feeling. Build a journey that feels like yours.",
     overview:
@@ -274,11 +311,10 @@ const seeds: ServiceSeed[] = [
     ],
   },
 ];
-export const services: Service[] = seeds.map((seed, i) => ({
+export const services: Service[] = seeds.map((seed) => ({
   ...seed,
   countries: seed.countries ?? allCountries,
   experiences: seed.experiences ?? [],
-  category: i < 6 ? "experiences" : "journey-details",
   contentSource: "development-fixture",
   benefits: seed.highlights.map(([title, description]) => ({
     title,
